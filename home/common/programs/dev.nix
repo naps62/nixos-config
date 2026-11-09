@@ -17,8 +17,12 @@
 
       # Add devenv support
       stdlib = ''
-        # Source devenv direnvrc for use_devenv function
-        eval "$(devenv direnvrc)"
+        # Load devenv's direnvrc lazily: it redefines _nix_import_env, which
+        # breaks nix-direnv's `use flake` if sourced for every project.
+        use_devenv() {
+          eval "$(devenv direnvrc)"
+          use_devenv "$@"
+        }
       '';
     };
   };
