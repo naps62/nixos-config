@@ -14,7 +14,6 @@
     slack
     signal-desktop
     zoom-us
-    yaak
     bun
   ];
 }
