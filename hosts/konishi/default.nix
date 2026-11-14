@@ -28,6 +28,7 @@
     ../common/features/smb-mounts.nix
     ../common/features/transmission.nix
     ../common/features/ydotool.nix
+    ../common/features/yolo-cache.nix
     ../common/features/udisks.nix
     ../common/features/home
     ../common/features/ha-agent.nix

@@ -15,6 +15,7 @@
     ../common/programs/nix-autodeploy
     ../common/features/xdg.nix
     ./monitors.nix
+    ./prebuild.nix
     ./services.nix
     ./ssh.nix
   ];

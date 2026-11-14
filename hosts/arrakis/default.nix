@@ -26,6 +26,7 @@
     ../common/features/transmission.nix
     ../common/features/ydotool.nix
     ../common/features/udisks.nix
+    ../common/features/yolo-cache.nix
     ../common/features/home
   ];
 

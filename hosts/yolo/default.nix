@@ -6,6 +6,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./binary-cache.nix
     ../common/global
     ../common/features/user.nix
     ../common/features/networking.nix
