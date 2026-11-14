@@ -76,6 +76,13 @@
       url = "github:Jovian-Experiments/Jovian-NixOS";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # NapsSlicer (PrusaSlicer 3.0 fork). Not cached anywhere, so every host that installs
+    # it compiles it (~20 min on yolo). Test a local checkout without pushing:
+    #   nh home switch . -- --override-input slicer ~/tea/slicer
+    slicer = {
+      url = "git+https://git.naps.pt/yolo/slicer.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

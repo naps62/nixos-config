@@ -828,6 +828,7 @@
         "rev": "rev",
         "rose-pine-hyprcursor": "rose-pine-hyprcursor",
         "sem": "sem",
+        "slicer": "slicer",
         "spicetify-nix": "spicetify-nix",
         "systems": "systems_7",
         "zen-browser": "zen-browser"
@@ -892,6 +893,27 @@
         "owner": "Ataraxy-Labs",
         "repo": "sem",
         "type": "github"
+      }
+    },
+    "slicer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794687871,
+        "narHash": "sha256-2xp9K7nGe9Xz1RfWn9sBLLlsOrrDjMQ1mvF6YDTc1O8=",
+        "ref": "main",
+        "rev": "f85775aa7def697dd2fed51864e276ccb4a0b832",
+        "revCount": 29024,
+        "type": "git",
+        "url": "https://git.naps.pt/yolo/slicer.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.naps.pt/yolo/slicer.git"
       }
     },
     "spicetify-nix": {
