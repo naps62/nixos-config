@@ -3,16 +3,6 @@
   pkgs,
   ...
 }:
-let
-  # ./opencode.json holds only yolo's overrides; everything else is inherited
-  # so agents, commands and skills keep coming from common. Attrsets merge
-  # key-by-key, lists are replaced whole.
-  mergedOpencodeConfig = (pkgs.formats.json { }).generate "opencode.json" (
-    lib.recursiveUpdate (lib.importJSON ../common/programs/opencode/opencode.json) (
-      lib.importJSON ./opencode.json
-    )
-  );
-in
 {
   imports = [
     ../common/programs/default.nix
@@ -28,11 +18,6 @@ in
     ./services.nix
     ./ssh.nix
   ];
-
-  # Host-local: bash goes from "ask" to "allow" so unattended opencode sessions
-  # stop stalling on every git and grep.
-  # It also drops the prompt on branches under review, which is the tradeoff.
-  xdg.configFile."opencode/opencode.json".source = lib.mkForce mergedOpencodeConfig;
 
   custom.hyprland.cursorSize = 32;
 

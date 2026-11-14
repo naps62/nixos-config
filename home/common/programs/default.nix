@@ -16,7 +16,6 @@
     ./dev.nix
     ./cpp.nix
     ./claude
-    ./opencode
     ./yazi
     ./ssh.nix
     ./tmux.nix

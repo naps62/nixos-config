@@ -36,7 +36,6 @@
     nmap
     lsof
     croc
-    opencode
     process-compose
 
     # typst
