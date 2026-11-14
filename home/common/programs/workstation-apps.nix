@@ -6,7 +6,6 @@
     obsidian
     obs-studio
     kooha
-    vokoscreen-ng
     gimp
     font-manager
     xournalpp

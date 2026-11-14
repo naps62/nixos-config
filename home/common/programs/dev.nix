@@ -4,9 +4,7 @@
 }:
 {
   imports = [
-    ./codex.nix
     ./pi.nix
-    ./ralph-claude-code.nix
   ];
 
   programs = {
@@ -42,7 +40,6 @@
     typst
     typstyle
 
-    ruby
 
     mkcert
     nss.tools
