@@ -14,6 +14,7 @@
     ../common/programs/kitty
     ../common/programs/gpg.nix
     ../common/programs/3d.nix
+    ../common/programs/slicer.nix
     ../common/programs/godot.nix
     ../common/programs/gaming
     ../common/features/xdg.nix
