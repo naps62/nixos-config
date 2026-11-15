@@ -882,15 +882,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1793287366,
-        "narHash": "sha256-ZFj2kza4A1KdZjPESeaZ/mv2lyegzQt1UJfvHDB3t94=",
+        "lastModified": 1790958539,
+        "narHash": "sha256-FCCNtE5iWGfEXTu9V+X6u479j25PnrkZD+YPck3XIn8=",
         "owner": "Ataraxy-Labs",
         "repo": "sem",
-        "rev": "fcb8a5d1da0d0b7d681815cadcd3699784cd6599",
+        "rev": "603cf5568a58abe843229a0d499481dc6e4deb67",
         "type": "github"
       },
       "original": {
         "owner": "Ataraxy-Labs",
+        "ref": "v0.26.0",
         "repo": "sem",
         "type": "github"
       }

@@ -56,7 +56,7 @@
     # Bump deliberately, not via `flake update`.
     # Semantic-diff tool rev calls via REV_SEM_BIN. NOT nixpkgs' `sem`, which is
     # the unrelated Semaphore CI cli.
-    sem.url = "github:Ataraxy-Labs/sem";
+    sem.url = "github:Ataraxy-Labs/sem/v0.26.0";
     # Claude Code + Codex skills, commands, hooks and CLAUDE.md fragments.
     agent-skills.url = "git+https://git.naps.pt/yolo/agent-skills.git";
     # Always-on local code review server. Follows nixpkgs, unlike the Rust
