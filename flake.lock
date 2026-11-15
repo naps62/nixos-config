@@ -903,11 +903,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794687871,
-        "narHash": "sha256-2xp9K7nGe9Xz1RfWn9sBLLlsOrrDjMQ1mvF6YDTc1O8=",
+        "lastModified": 1794736552,
+        "narHash": "sha256-sjarJS+2ig/RfEgl1qpkuGvrH+u8OPHoOEBersy+xBQ=",
         "ref": "main",
-        "rev": "f85775aa7def697dd2fed51864e276ccb4a0b832",
-        "revCount": 29024,
+        "rev": "056729915f7adc1f25105c0c28ddad624a56f333",
+        "revCount": 29027,
         "type": "git",
         "url": "https://git.naps.pt/yolo/slicer.git"
       },
