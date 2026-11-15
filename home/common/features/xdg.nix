@@ -26,6 +26,9 @@ _:
         "x-scheme-handler/avbout" = "zen-beta.desktop";
         "x-scheme-handler/unknown" = "zen-beta.desktop";
 
+        # slicer (Prusa account login redirect)
+        "x-scheme-handler/prusaslicer" = "pt.naps.NapsSlicer.desktop";
+
         # video
         "video/mp4" = "mpv.desktop";
         "video/webm" = "mpv.desktop";
