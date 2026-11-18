@@ -17,6 +17,7 @@
     ./monitors.nix
     ./prebuild.nix
     ./services.nix
+    ../common/programs/claude-rc
     ./ssh.nix
   ];
 
