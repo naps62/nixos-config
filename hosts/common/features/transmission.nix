@@ -12,4 +12,6 @@
       download-dir = "/var/lib/transmission/Downloads";
     };
   };
+
+  users.users.naps62.extraGroups = [ "transmission" ];
 }
