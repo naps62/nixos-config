@@ -8,6 +8,13 @@ UNIT=claude-rc
 
 die() { echo "claude-rc: $*" >&2; exit 1; }
 
+# a fresh host has no list yet; create it before the first write.
+ensure_list() {
+  [ -f "$LIST" ] && return 0
+  mkdir -p "$(dirname "$LIST")"
+  : > "$LIST"
+}
+
 # configured paths: strip comments, an optional "| Display Name" suffix,
 # surrounding space, and any trailing slash.
 wanted_paths() {
@@ -90,6 +97,7 @@ cmd_add() {
   local p="${1:-$PWD}"
   p=$(cd "$p" 2>/dev/null && pwd) || die "no such directory: ${1:-$PWD}"
   if wanted_paths | grep -qxF "$p"; then echo "already listed: $p"; return 0; fi
+  ensure_list
   # revive a commented-out entry if present, else append; keeps the file tidy
   # across add/rm cycles instead of accumulating dead duplicates.
   if awk -v t="$p" '
@@ -130,7 +138,7 @@ cmd_rm() {
   cmd_sync
 }
 
-cmd_edit() { "${EDITOR:-vi}" "$LIST"; cmd_sync; }
+cmd_edit() { ensure_list; "${EDITOR:-vi}" "$LIST"; cmd_sync; }
 cmd_log() {
   local p="${1:?usage: claude-rc log <path>}"
   p=$(cd "$p" 2>/dev/null && pwd) || die "no such directory: $p"
