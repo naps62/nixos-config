@@ -2,6 +2,7 @@
 let
   inherit (config.custom.hyprland) scaled;
   c = (import ../../theme/palette.nix).mocha;
+  px = n: "${toString (scaled n)}px";
 in
 {
   programs.fuzzel = {
@@ -23,45 +24,124 @@ in
     };
   };
 
-  services.mako = {
+  # Notifications and the notification centre (SUPER+SHIFT+N). Catppuccin's
+  # Mocha stylesheet is imported, then reshaped to match the Hyprland windows:
+  # 2px mauve border, 10px corners, translucent so Hyprland's blur shows.
+  services.swaync = {
     enable = true;
-    # Themed by hand rather than catppuccin.mako: its include sorts after
-    # background-color and would undo the translucency. Shape matches the
-    # Hyprland windows (2px border, 10px corners, 8px from the screen edge).
     settings = {
-      font = "FiraCode Nerd Font ${toString (scaled 11)}";
-      background-color = "#${c.base}f2";
-      text-color = "#${c.text}";
-      border-color = "#${c.mauve}";
-      progress-color = "over #${c.surface0}";
-      border-radius = 10;
-      border-size = 2;
-      width = scaled 360;
-      padding = "12,16";
-      margin = "8";
-      outer-margin = "4";
-      icon-path = "${pkgs.papirus-icon-theme}/share/icons/Papirus-Dark";
-      max-icon-size = scaled 48;
-      format = "<span size='small' foreground='#${c.subtext0}'>%a</span>\\n<b>%s</b>\\n%b";
-      max-visible = 4;
-      group-by = "app-name";
-      default-timeout = 6000;
-      anchor = "top-right";
+      positionX = "right";
+      positionY = "top";
       layer = "overlay";
-
-      "urgency=low" = {
-        border-color = "#${c.surface1}";
-        default-timeout = 4000;
-      };
-      "urgency=critical" = {
-        border-color = "#${c.red}";
-        default-timeout = 0;
-      };
-      # Grouped notifications show a count instead of repeating the app name.
-      grouped = {
-        format = "<span size='small' foreground='#${c.subtext0}'>%a · %g</span>\\n<b>%s</b>\\n%b";
+      control-center-layer = "overlay";
+      layer-shell = true;
+      cssPriority = "user";
+      notification-window-width = scaled 380;
+      notification-icon-size = scaled 48;
+      notification-body-image-height = scaled 120;
+      notification-body-image-width = scaled 240;
+      control-center-width = scaled 440;
+      control-center-margin-top = 8;
+      control-center-margin-bottom = 8;
+      control-center-margin-right = 8;
+      fit-to-screen = true;
+      timeout = 6;
+      timeout-low = 4;
+      timeout-critical = 0;
+      transition-time = 200;
+      hide-on-clear = true;
+      hide-on-action = true;
+      image-visibility = "when-available";
+      widgets = [
+        "title"
+        "dnd"
+        "mpris"
+        "notifications"
+      ];
+      widget-config = {
+        title = {
+          text = "Notifications";
+          clear-all-button = true;
+          button-text = "Clear all";
+        };
+        dnd.text = "Do not disturb";
+        mpris = {
+          image-size = scaled 64;
+          autohide = true;
+        };
       };
     };
+    style = ''
+      @import "${config.catppuccin.sources.swaync}/mocha.css";
+
+      * {
+        font-family: "FiraCode Nerd Font";
+        font-size: ${px 13};
+      }
+
+      /* Border on the inner box, where the urgency class lives. */
+      .notification-background {
+        margin: 4px 8px;
+        border-radius: 10px;
+        background: alpha(#${c.base}, 0.88);
+        box-shadow: none;
+      }
+      .notification-background .notification {
+        border-radius: 10px;
+        box-shadow: inset 0 0 0 2px #${c.mauve};
+      }
+      .notification-background .notification.low {
+        box-shadow: inset 0 0 0 2px #${c.surface1};
+      }
+      .notification-background .notification.critical {
+        box-shadow: inset 0 0 0 2px #${c.red};
+      }
+      .notification-content .summary {
+        font-weight: bold;
+      }
+      .notification-content .time {
+        font-size: ${px 11};
+      }
+      .notification-background .close-button {
+        border-radius: 999px;
+        color: #${c.text};
+        background-color: #${c.surface1};
+      }
+      .notification-background .close-button:hover {
+        color: #${c.crust};
+        background-color: #${c.red};
+      }
+      .notification .notification-action:hover {
+        background-color: #${c.surface1};
+        box-shadow: inset 0 0 0 1px #${c.mauve};
+      }
+
+      .control-center {
+        border-radius: 10px;
+        background-color: alpha(#${c.base}, 0.92);
+        box-shadow: inset 0 0 0 2px #${c.mauve};
+      }
+      .control-center .notification-background {
+        background: #${c.mantle};
+      }
+      .control-center .notification-background .notification,
+      .control-center .notification-background .notification.low {
+        box-shadow: inset 0 0 0 1px #${c.surface1};
+      }
+      .control-center .notification-background .notification.critical {
+        box-shadow: inset 0 0 0 2px #${c.red};
+      }
+      .control-center .widget-title > label {
+        font-size: ${px 18};
+        font-weight: bold;
+      }
+      .widget-dnd > switch:checked {
+        background: #${c.mauve};
+      }
+      .widget-mpris-player {
+        border-radius: 10px;
+      }
+    '';
   };
 
   # swayosd: the on-screen volume/brightness/caps-lock popup. Noctalia drew this

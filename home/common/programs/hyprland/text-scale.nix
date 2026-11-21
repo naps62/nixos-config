@@ -10,7 +10,7 @@ in
       type = lib.types.float;
       default = 1.0;
       example = 1.5;
-      description = "Multiplier for UI font sizes in GTK, Qt, mako and fuzzel.";
+      description = "Multiplier for UI font sizes in GTK, Qt, swaync and fuzzel.";
     };
     scaled = lib.mkOption {
       type = lib.types.functionTo lib.types.int;

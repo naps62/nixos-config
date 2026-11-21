@@ -319,7 +319,7 @@ in
           hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME")
           hl.exec_cmd("hyprctl setcursor ${cfg.cursorTheme.dark} ${toString cfg.cursorSize}")
           hl.exec_cmd("hyprsunset")
-          -- eww, wpaperd, mako and the polkit agent are systemd user services
+          -- eww, wpaperd, swaync and the polkit agent are systemd user services
           -- bound to graphical-session.target; nothing to start here.
           -- kdeconnectd is only DBus-activated; nothing starts it at login,
           -- so clipboard sync stays dead until the indicator runs.
@@ -328,7 +328,8 @@ in
 
         -- layer rules
         hl.layer_rule({ match = { namespace = "eww-panel" }, blur = true, xray = true, ignore_alpha = 0.5 })
-        hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.5 })
+        hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
+        hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
 
         -- workspace rules
         hl.workspace_rule({ workspace = "w[t1]", gaps_out = 0, gaps_in = 0 })   -- no gaps when only window
@@ -391,6 +392,7 @@ in
 
         -- keybinds
         hl.bind(mod .. " + N", hl.dsp.exec_cmd("eww-panel"))
+        hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
         hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty"))
         hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
         hl.bind(mod .. " + Q", hl.dsp.window.close())
