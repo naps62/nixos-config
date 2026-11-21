@@ -123,6 +123,9 @@ in
       # for it on every launch, which makes new windows jump to maximized.
       remember_window_size = false;
       cursor_trail = 1;
+      # Hyprland blurs whatever shows through (decoration.blur).
+      background_opacity = "0.85";
+      dynamic_background_opacity = true;
       copy_on_select = true;
 
       enabled_layouts = "tall, grid, fat, splits, stack";
