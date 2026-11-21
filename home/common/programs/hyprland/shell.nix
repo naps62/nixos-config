@@ -1,211 +1,142 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (config.custom.hyprland) scaled;
-  c = (import ../../theme/palette.nix).mocha;
+  palette = import ../../theme/palette.nix;
+  c = palette.mocha;
   px = n: "${toString (scaled n)}px";
-in
-{
-  # Launcher (SUPER+space) and the dmenu for the screenshot picker. Walker is
-  # the UI; elephant is the backend that indexes apps, clipboard, files, etc.
-  # Prefixes: = calc, : clipboard, / files, $ windows, . symbols, @ web.
-  services.elephant.enable = true;
-  services.walker = {
-    enable = true;
-    systemd.enable = true;
-    settings = {
-      close_when_open = true;
-      click_to_close = true;
-      selection_wrap = true;
-      hide_quick_activation = true;
-      placeholders.default = {
-        input = "Search";
-        list = "No results";
-      };
-      providers = {
-        default = [
-          "desktopapplications"
-          "calc"
-          "websearch"
-        ];
-        empty = [ "desktopapplications" ];
-        max_results = 50;
-      };
-    };
-    # Catppuccin Mocha, shaped like the Hyprland windows: 2px mauve border,
-    # 10px corners, translucent so Hyprland's blur shows through.
-    theme = {
-      name = "catppuccin";
-      style = ''
-        @define-color base #${c.base};
-        @define-color mantle #${c.mantle};
-        @define-color surface0 #${c.surface0};
-        @define-color surface1 #${c.surface1};
-        @define-color overlay1 #${c.overlay1};
-        @define-color text #${c.text};
-        @define-color subtext0 #${c.subtext0};
-        @define-color mauve #${c.mauve};
-        @define-color red #${c.red};
 
-        * {
-          all: unset;
-          font-family: "FiraCode Nerd Font";
-          font-size: ${px 14};
-        }
+  # GTK only applies prefers-color-scheme to gtk.css, not to the stylesheets
+  # Walker and swaync load, so darkman swaps between a Mocha and a Latte copy
+  # (see the darkman scripts below). The CSS is written against Mocha; varsify
+  # turns each Mocha hex into a variable that themeRoot fills per flavour.
+  names = builtins.attrNames c;
+  themeRoot = f: ":root {\n" + lib.concatMapStrings (n: "  --${n}: #${f.${n}};\n") names + "}\n";
+  varsify = builtins.replaceStrings (map (n: "#${c.${n}}") names) (map (n: "var(--${n})") names);
+  flavours = [
+    "mocha"
+    "latte"
+  ];
 
-        scrollbar {
-          opacity: 0;
-        }
+  # Shaped like the Hyprland windows: 2px mauve border, 10px corners,
+  # translucent so Hyprland's blur shows through.
+  walkerCss = varsify ''
+    * {
+      all: unset;
+      font-family: "FiraCode Nerd Font";
+      font-size: ${px 14};
+    }
 
-        .normal-icons {
-          -gtk-icon-size: ${px 18};
-        }
-        .large-icons {
-          -gtk-icon-size: ${px 32};
-        }
+    scrollbar {
+      opacity: 0;
+    }
 
-        .box-wrapper {
-          background: alpha(@base, 0.9);
-          border: 2px solid @mauve;
-          border-radius: 10px;
-          padding: ${px 16};
-          box-shadow: 0 12px 32px alpha(#${c.crust}, 0.6);
-        }
+    .normal-icons {
+      -gtk-icon-size: ${px 18};
+    }
+    .large-icons {
+      -gtk-icon-size: ${px 32};
+    }
 
-        .input {
-          background: @mantle;
-          color: @text;
-          caret-color: @mauve;
-          border-radius: 8px;
-          padding: ${px 10} ${px 14};
-          margin-bottom: ${px 10};
-        }
-        .input placeholder {
-          color: @overlay1;
-        }
-        .input selection {
-          background: @surface1;
-        }
+    .box-wrapper {
+      background: alpha(#${c.base}, 0.9);
+      border: 2px solid #${c.mauve};
+      border-radius: 10px;
+      padding: ${px 16};
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
 
-        .list {
-          color: @text;
-        }
-        .item-box {
-          border-radius: 8px;
-          padding: ${px 8} ${px 12};
-        }
-        .item-box > * {
-          margin-right: ${px 4};
-        }
-        child:selected .item-box,
-        row:selected .item-box {
-          background: @surface0;
-          box-shadow: inset 3px 0 0 @mauve;
-        }
-        .item-subtext {
-          font-size: ${px 12};
-          color: @subtext0;
-        }
-        .item-image-text {
-          font-size: ${px 28};
-        }
+    .input {
+      background: #${c.mantle};
+      color: #${c.text};
+      caret-color: #${c.mauve};
+      border-radius: 8px;
+      padding: ${px 10} ${px 14};
+      margin-bottom: ${px 10};
+    }
+    .input placeholder {
+      color: #${c.overlay1};
+    }
+    .input selection {
+      background: #${c.surface1};
+    }
 
-        .placeholder,
-        .elephant-hint,
-        .preview-box {
-          color: @subtext0;
-        }
-        .preview {
-          border: 1px solid @surface1;
-          border-radius: 8px;
-          color: @text;
-        }
+    .list {
+      color: #${c.text};
+    }
+    .item-box {
+      border-radius: 8px;
+      padding: ${px 8} ${px 12};
+    }
+    .item-box > * {
+      margin-right: ${px 4};
+    }
+    child:selected .item-box,
+    row:selected .item-box {
+      background: #${c.surface0};
+      box-shadow: inset 3px 0 0 #${c.mauve};
+    }
+    .item-subtext {
+      font-size: ${px 12};
+      color: #${c.subtext0};
+    }
+    .item-image-text {
+      font-size: ${px 28};
+    }
 
-        .calc .item-text {
-          font-size: ${px 22};
-          color: @mauve;
-        }
+    .placeholder,
+    .elephant-hint,
+    .preview-box {
+      color: #${c.subtext0};
+    }
+    .preview {
+      border: 1px solid #${c.surface1};
+      border-radius: 8px;
+      color: #${c.text};
+    }
 
-        .keybinds {
-          padding-top: ${px 10};
-          border-top: 1px solid @surface0;
-          font-size: ${px 12};
-          color: @subtext0;
-        }
-        .keybind-bind {
-          opacity: 0.5;
-        }
-        .keybind-label {
-          padding: 1px 4px;
-          border-radius: 4px;
-          border: 1px solid @surface1;
-        }
+    .calc .item-text {
+      font-size: ${px 22};
+      color: #${c.mauve};
+    }
 
-        popover {
-          background: @mantle;
-          border: 1px solid @surface1;
-          border-radius: 10px;
-          padding: ${px 8};
-        }
+    .keybinds {
+      padding-top: ${px 10};
+      border-top: 1px solid #${c.surface0};
+      font-size: ${px 12};
+      color: #${c.subtext0};
+    }
+    .keybind-bind {
+      opacity: 0.5;
+    }
+    .keybind-label {
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid #${c.surface1};
+    }
 
-        .error {
-          padding: ${px 10};
-          border-radius: 8px;
-          background: @red;
-          color: #${c.crust};
-        }
-      '';
-    };
-  };
+    popover {
+      background: #${c.mantle};
+      border: 1px solid #${c.surface1};
+      border-radius: 10px;
+      padding: ${px 8};
+    }
 
-  # Notifications and the notification centre (SUPER+N). Catppuccin's
-  # Mocha stylesheet is imported, then reshaped to match the Hyprland windows:
-  # 2px mauve border, 10px corners, translucent so Hyprland's blur shows.
-  services.swaync = {
-    enable = true;
-    settings = {
-      positionX = "right";
-      positionY = "top";
-      layer = "overlay";
-      control-center-layer = "overlay";
-      layer-shell = true;
-      cssPriority = "user";
-      notification-window-width = scaled 380;
-      notification-icon-size = scaled 48;
-      notification-body-image-height = scaled 120;
-      notification-body-image-width = scaled 240;
-      control-center-width = scaled 440;
-      control-center-margin-top = 8;
-      control-center-margin-bottom = 8;
-      control-center-margin-right = 8;
-      fit-to-screen = true;
-      timeout = 6;
-      timeout-low = 4;
-      timeout-critical = 0;
-      transition-time = 200;
-      hide-on-clear = true;
-      hide-on-action = true;
-      image-visibility = "when-available";
-      widgets = [
-        "title"
-        "dnd"
-        "mpris"
-        "notifications"
-      ];
-      widget-config = {
-        title = {
-          text = "Notifications";
-          clear-all-button = true;
-          button-text = "Clear all";
-        };
-        dnd.text = "Do not disturb";
-        mpris = {
-          image-size = scaled 64;
-          autohide = true;
-        };
-      };
-    };
-    style = ''
-      @import "${config.catppuccin.sources.swaync}/mocha.css";
+    .error {
+      padding: ${px 10};
+      border-radius: 8px;
+      background: #${c.red};
+      color: #${c.crust};
+    }
+  '';
+
+  swayncCss =
+    varsify (builtins.readFile "${config.catppuccin.sources.swaync}/mocha.css")
+    + varsify ''
 
       * {
         font-family: "FiraCode Nerd Font";
@@ -275,6 +206,96 @@ in
         border-radius: 10px;
       }
     '';
+
+  cfgDir = config.xdg.configHome;
+  # The previous generation managed themes/catppuccin as a real directory;
+  # an empty leftover would make ln put the link inside it.
+  dropOldThemeDir = "[ -d ${cfgDir}/walker/themes/catppuccin ] && [ ! -L ${cfgDir}/walker/themes/catppuccin ] && rmdir ${cfgDir}/walker/themes/catppuccin || true";
+  switchTo = flavour: ''
+    ${dropOldThemeDir}
+    ln -sfn ${cfgDir}/walker/themes/catppuccin-${flavour} ${cfgDir}/walker/themes/catppuccin
+    ln -sfn ${cfgDir}/swaync/style-${flavour}.css ${cfgDir}/swaync/style.css
+    ${pkgs.swaynotificationcenter}/bin/swaync-client --reload-css || true
+    ${pkgs.systemd}/bin/systemctl --user try-restart walker.service || true
+  '';
+in
+{
+  # Launcher (SUPER+space) and the dmenu for the screenshot picker. Walker is
+  # the UI; elephant is the backend that indexes apps, clipboard, files, etc.
+  # Prefixes: = calc, : clipboard, / files, $ windows, . symbols, @ web.
+  services.elephant.enable = true;
+  services.walker = {
+    enable = true;
+    systemd.enable = true;
+    settings = {
+      close_when_open = true;
+      click_to_close = true;
+      selection_wrap = true;
+      hide_quick_activation = true;
+      placeholders.default = {
+        input = "Search";
+        list = "No results";
+      };
+      providers = {
+        default = [
+          "desktopapplications"
+          "calc"
+          "websearch"
+        ];
+        empty = [ "desktopapplications" ];
+        max_results = 50;
+      };
+      # A symlink darkman points at catppuccin-mocha or catppuccin-latte.
+      theme = "catppuccin";
+    };
+  };
+
+  # Notifications and the notification centre (SUPER+N). Styled by swayncCss;
+  # style.css is a symlink darkman points at the Mocha or Latte copy.
+  services.swaync = {
+    enable = true;
+    settings = {
+      positionX = "right";
+      positionY = "top";
+      layer = "overlay";
+      control-center-layer = "overlay";
+      layer-shell = true;
+      cssPriority = "user";
+      notification-window-width = scaled 380;
+      notification-icon-size = scaled 48;
+      notification-body-image-height = scaled 120;
+      notification-body-image-width = scaled 240;
+      control-center-width = scaled 440;
+      control-center-margin-top = 8;
+      control-center-margin-bottom = 8;
+      control-center-margin-right = 8;
+      fit-to-screen = true;
+      timeout = 6;
+      timeout-low = 4;
+      timeout-critical = 0;
+      transition-time = 200;
+      hide-on-clear = true;
+      hide-on-action = true;
+      image-visibility = "when-available";
+      widgets = [
+        "title"
+        "dnd"
+        "mpris"
+        "notifications"
+      ];
+      widget-config = {
+        title = {
+          text = "Notifications";
+          clear-all-button = true;
+          button-text = "Clear all";
+        };
+        dnd.text = "Do not disturb";
+        mpris = {
+          image-size = scaled 64;
+          autohide = true;
+        };
+      };
+    };
   };
 
   # swayosd: the on-screen volume/brightness/caps-lock popup. Noctalia drew this
@@ -314,4 +335,23 @@ in
   };
 
   services.hyprpolkitagent.enable = true;
+
+  xdg.configFile = lib.mergeAttrsList (
+    map (f: {
+      "walker/themes/catppuccin-${f}/style.css".text = themeRoot palette.${f} + walkerCss;
+      "swaync/style-${f}.css".text = themeRoot palette.${f} + swayncCss;
+    }) flavours
+  );
+
+  services.darkman = {
+    darkModeScripts.launcher-notifications = switchTo "mocha";
+    lightModeScripts.launcher-notifications = switchTo "latte";
+  };
+
+  # darkman sets these on start; this covers the first login before it does.
+  home.activation.catppuccinLinks = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    ${dropOldThemeDir}
+    [ -e ${cfgDir}/walker/themes/catppuccin ] || run ln -sfn ${cfgDir}/walker/themes/catppuccin-mocha ${cfgDir}/walker/themes/catppuccin
+    [ -e ${cfgDir}/swaync/style.css ] || run ln -sfn ${cfgDir}/swaync/style-mocha.css ${cfgDir}/swaync/style.css
+  '';
 }
