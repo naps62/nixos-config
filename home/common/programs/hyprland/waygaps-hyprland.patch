@@ -1,0 +1,50 @@
+--- a/src/gap.rs
++++ b/src/gap.rs
+@@ -195,7 +195,7 @@
+             wayland_shm,
+             pool,
+             &self.shm,
+-            self.bufsize as i32 * 4,
++            self.bufsize as i32,
+         )?;
+         wayland::wl_shm_pool::req::create_buffer(
+             backend,
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -303,6 +303,8 @@
+     seats: SmallVec<[Seat; 1]>,
+     pending_outputs: alloc::vec::Vec<PendingOutput>,
+     config: Config,
++    // Destroyed buffers awaiting delete_id; Hyprland can release one twice.
++    dead_buffers: alloc::vec::Vec<u32>,
+ 
+     preview: bool,
+ }
+@@ -334,6 +336,7 @@
+             seats: SmallVec::new(),
+             pending_outputs: alloc::vec::Vec::new(),
+             config,
++            dead_buffers: alloc::vec::Vec::new(),
+             preview,
+         }
+     }
+@@ -395,6 +398,7 @@
+     }
+ 
+     fn delete_id(&mut self, _: ObjectId, id: u32) {
++        self.dead_buffers.retain(|&b| b != id);
+         self.objman.remove(id);
+     }
+ }
+@@ -503,6 +507,11 @@
+ 
+ impl wayland::wl_buffer::EvHandler for App {
+     fn release(&mut self, sender_id: ObjectId) {
++        let id = sender_id.get().get();
++        if self.dead_buffers.contains(&id) {
++            return;
++        }
++        self.dead_buffers.push(id);
+         wayland::wl_buffer::req::destroy(&mut self.backend, sender_id).unwrap();
+     }
+ }

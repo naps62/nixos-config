@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -258,10 +259,37 @@ let
   '';
 
   # Hot corner: rest the pointer in the bottom-right corner for 300ms to
-  # toggle the notification centre. Polls Hyprland's cursor position.
-  hotcorner = pkgs.writeShellScript "hotcorner" ''
-    exec ${pkgs.python3}/bin/python3 ${./hotcorner.py} 6 300 ${swayncClient} -t -sw
+  # toggle the notification centre. waygaps maps a 6px layer surface there.
+  # The patch fixes two waygaps bugs that Hyprland 0.57 turns into protocol
+  # errors: a shm pool sized 4x its memfd, and destroying a buffer twice.
+  waygaps = inputs.waygaps.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (o: {
+    patches = (o.patches or [ ]) ++ [ ./waygaps-hyprland.patch ];
+  });
+  # waygaps runs enter/leave in separate shells; leave kills the pending timer.
+  hotcornerDwell = pkgs.writeShellScript "hotcorner-dwell" ''
+    pidfile="$XDG_RUNTIME_DIR/hotcorner-dwell.pid"
+    case "$1" in
+      enter)
+        ${pkgs.coreutils}/bin/sleep 0.3 &
+        echo $! > "$pidfile"
+        wait $! && exec ${swayncClient} -t -sw
+        ;;
+      leave)
+        [ -f "$pidfile" ] && kill "$(cat "$pidfile")" 2>/dev/null
+        rm -f "$pidfile"
+        ;;
+    esac
   '';
+  waygapsConfig = (pkgs.formats.toml { }).generate "waygaps.toml" {
+    notifications = {
+      anchor = "bottom-right";
+      size = 6;
+      commands = [
+        [ "enter" "${hotcornerDwell} enter" ]
+        [ "leave" "${hotcornerDwell} leave" ]
+      ];
+    };
+  };
 
   cfgDir = config.xdg.configHome;
   # The previous generation managed themes/catppuccin as a real directory;
@@ -350,6 +378,8 @@ in
         "buttons-grid"
       ];
       widget-config = {
+        # Grow with the list instead of scrolling inside a fixed slot.
+        notifications.vexpand = false;
         title = {
           text = "Notifications";
           clear-all-button = true;
@@ -378,8 +408,6 @@ in
               command = closeAnd config.custom.hyprland.wallpaperPickCommand;
             }
             {
-        # Grow with the list instead of scrolling inside a fixed slot.
-        notifications.vexpand = false;
               label = "󰂯";
               command = closeAnd "${pkgs.blueman}/bin/blueman-manager";
             }
@@ -447,7 +475,7 @@ in
     };
     Install.WantedBy = [ "graphical-session.target" ];
     Service = {
-      ExecStart = toString hotcorner;
+      ExecStart = "${waygaps}/bin/waygaps -c ${waygapsConfig}";
       Restart = "on-failure";
       RestartSec = 2;
     };

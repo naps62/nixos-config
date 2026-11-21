@@ -87,6 +87,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1787074141,
+        "narHash": "sha256-MWnmk87W8akPIKh+yd0bTfXvlyumKQVh5l/KTbgI95o=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "6ed595a5527c0ec9563e0e06417f1b8fc88ccb66",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -852,7 +867,8 @@
         "sem": "sem",
         "slicer": "slicer",
         "spicetify-nix": "spicetify-nix",
-        "systems": "systems_8"
+        "systems": "systems_8",
+        "waygaps": "waygaps"
       }
     },
     "rose-pine-hyprcursor": {
@@ -887,6 +903,27 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "rev": "61747bc3cf2da179b9af356ae9e70f3b895b0c24",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "waygaps",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787022047,
+        "narHash": "sha256-wNlYM/obKOkkRELrOfto1JT5CRANR6hB/RjOELp223U=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "b32685dd7c5a965aa8273adb7ddaf7f5b40d0faa",
         "type": "github"
       },
       "original": {
@@ -1094,6 +1131,28 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "waygaps": {
+      "inputs": {
+        "crane": "crane",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1787095422,
+        "narHash": "sha256-9CwUvJaBHKmRo25QtVK8U1J2uYo7Xe13fQXIEMAjVAs=",
+        "owner": "Ind-E",
+        "repo": "waygaps",
+        "rev": "3803c680ef558175ddcc81dd34fbc21fa45e1141",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Ind-E",
+        "repo": "waygaps",
         "type": "github"
       }
     },

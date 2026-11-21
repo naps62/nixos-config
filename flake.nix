@@ -90,6 +90,11 @@
       url = "git+https://git.naps.pt/yolo/slicer.git?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Hot corners. Patched in home/common/programs/hyprland for Hyprland 0.57.
+    waygaps = {
+      url = "github:Ind-E/waygaps";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
