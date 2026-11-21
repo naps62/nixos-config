@@ -77,8 +77,24 @@ let
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}
           ;;
 
+        toggle)
+          # Moonlight's Disconnect keeps the app running, so undo never runs and
+          # the game stays on the stream output. This flips it between the
+          # stream output and a real screen, for either direction.
+          on=$(hyprctl workspaces -j | jq -r --arg w "''${ws#name:}" '.[] | select(.name == $w) | .monitor')
+          if [ "$on" = "$out" ]; then
+            target=$(hyprctl monitors -j | jq -r --arg o "$out" '[.[] | select(.name != $o)][0].name')
+          elif has_output; then
+            target=$out
+          else
+            exit 0
+          fi
+          hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
+          hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+          ;;
+
         *)
-          echo "usage: sunshine-stream do|undo" >&2
+          echo "usage: sunshine-stream do|undo|toggle" >&2
           exit 64
           ;;
       esac
@@ -154,6 +170,8 @@ in
 
       hl.bind("SUPER + 0", hl.dsp.focus({ workspace = ${ws} }))
       hl.bind("SUPER + SHIFT + 0", hl.dsp.window.move({ workspace = ${ws} }))
+      -- Bring the game back from the stream to this screen, or send it back.
+      hl.bind("SUPER + CTRL + 0", hl.dsp.exec_cmd("${sunshine-stream}/bin/sunshine-stream toggle"))
     '';
   };
 }
