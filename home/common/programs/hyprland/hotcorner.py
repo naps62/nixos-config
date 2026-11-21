@@ -23,10 +23,15 @@ DWELL_MS = int(sys.argv[2])
 COMMAND = sys.argv[3:]
 
 
+def log(msg):
+    print(msg, flush=True)
+
+
 class Corner:
     def __init__(self, app, monitor):
         self.timer = None
         self.fired = False
+        self.monitor = monitor
 
         win = Gtk.Window(application=app)
         win.set_default_size(SIZE, SIZE)
@@ -45,13 +50,14 @@ class Corner:
         win.add_controller(motion)
         win.present()
         self.win = win
-        self.monitor = monitor
 
     def on_enter(self, *_):
+        log(f"enter {self.monitor.get_connector()}")
         if self.timer is None and not self.fired:
             self.timer = GLib.timeout_add(DWELL_MS, self.fire)
 
     def on_leave(self, *_):
+        log("leave")
         if self.timer is not None:
             GLib.source_remove(self.timer)
         self.timer = None
@@ -60,6 +66,7 @@ class Corner:
     def fire(self):
         self.timer = None
         self.fired = True
+        log(f"run {COMMAND}")
         subprocess.Popen(COMMAND, start_new_session=True)
         return GLib.SOURCE_REMOVE
 
@@ -76,7 +83,7 @@ def main():
         for i in range(monitors.get_n_items()):
             corners.append(Corner(app, monitors.get_item(i)))
         names = [c.monitor.get_connector() for c in corners]
-        print(f"hot corners on {names}", flush=True)
+        log(f"hot corners on {names}")
 
     def on_activate(app):
         display = Gdk.Display.get_default()
