@@ -314,8 +314,11 @@ in
       -- Native games have their own class: find it with `hyprctl clients` and
       -- add a rule like these.
       -- render_unfocused: on NVIDIA a hidden Proton game stops getting frames
-      -- and its GPU work hangs (Xid 109 CTX SWITCH TIMEOUT).
+      -- and its GPU work hangs (Xid 109 CTX SWITCH TIMEOUT). The default 15fps
+      -- for hidden windows still hung it, and nested gamescope is no shield.
+      hl.config({ misc = { render_unfocused_fps = 60 } })
       hl.window_rule({ match = { class = "steam_app_.*" }, workspace = ${ws}, fullscreen = true, render_unfocused = true })
+      hl.window_rule({ match = { class = "gamescope" }, render_unfocused = true })
       -- Big Picture shares the `steam` class with the normal client.
       hl.window_rule({ match = { title = "Steam.Big.Picture.Mode" }, workspace = ${ws}, fullscreen = true })
       hl.window_rule({ match = { class = "heroic" }, workspace = ${ws}, tile = true })
