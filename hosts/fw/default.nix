@@ -7,6 +7,8 @@
     # Framework Laptop 13 Pro (Intel Core Ultra Series 3, Panther Lake).
     # Brings fwupd, fprintd, iio sensors, nvme.noacpi=1 and a >= 6.17 kernel.
     inputs.hardware.nixosModules.framework-intel-core-ultra-series3
+    inputs.disko.nixosModules.disko
+    ./disko.nix
     ./hardware-configuration.nix
     ../common/global
     ../common/features/user.nix
@@ -51,7 +53,7 @@
   users.users.naps62.extraGroups = [ "video" ];
 
   # Lid closed: suspend, then hibernate after 2h so a forgotten laptop never
-  # drains flat. Needs the LUKS swap partition from INSTALL.md, at least as big
+  # drains flat. Needs the LUKS swap partition from disko.nix, at least as big
   # as RAM. systemd's initrd finds the hibernation image on its own.
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
