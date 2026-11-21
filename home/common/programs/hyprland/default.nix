@@ -216,17 +216,18 @@ in
 
         -- look & feel / behaviour
         hl.config({
+          -- Catppuccin Mocha (mauve, blue, surface1), as 0xAARRGGBB
           general = {
-            border_size = 1,
-            gaps_in = 0,
-            gaps_out = 0,
+            border_size = 2,
+            gaps_in = 4,
+            gaps_out = 8,
             snap = {
               enabled = true,
               border_overlap = true,
             },
             col = {
-              inactive_border = "0x99999999",
-              active_border = "0x99999999",
+              active_border = { colors = { "0xffcba6f7", "0xff89b4fa" }, angle = 45 },
+              inactive_border = "0xcc45475a",
             },
           },
 
@@ -262,12 +263,17 @@ in
           },
 
           decoration = {
+            rounding = 10,
             blur = {
               enabled = true,
               popups = false,
             },
             shadow = {
-              enabled = false,
+              enabled = true,
+              range = 16,
+              render_power = 3,
+              color = "0x9911111b",
+              color_inactive = "0x5511111b",
             },
           },
         })
@@ -437,6 +443,19 @@ in
         hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
       '';
     };
+
+    # libadwaita's own corner radius is larger than Hyprland's rounding, which
+    # leaves a transparent wedge inside the border; let Hyprland do both.
+    gtk.gtk4.extraCss = ''
+      window.csd,
+      window.csd > .titlebar,
+      window.csd > headerbar {
+        border-radius: 0;
+      }
+      window.csd {
+        box-shadow: none;
+      }
+    '';
 
     services.hyprpaper.enable = false;
 
