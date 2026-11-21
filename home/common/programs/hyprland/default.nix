@@ -167,7 +167,7 @@ in
       hyprcursor
       pamixer
       hyprshot
-      satty
+      wl-clipboard
       playerctl
       hyprsunset
       libnotify
@@ -323,8 +323,6 @@ in
         end)
 
         -- window rules
-        hl.window_rule({ match = { class = "com.gabm.satty" }, float = true })
-
         hl.window_rule({ match = { class = "imv" }, float = true, size = "1920 1080", move = "(cursor_x-(window_w*0.5)) (cursor_y-(window_h*0.5))" })
         hl.window_rule({ match = { class = "mpv" }, float = true, size = "1920 1080", move = "(cursor_x-(window_w*0.5)) (cursor_y-(window_h*0.5))" })
 
@@ -380,9 +378,11 @@ in
 
         hl.bind(mod .. " + space", hl.dsp.exec_cmd("fuzzel"))
 
-        -- printscreen
-        hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m region --raw | satty --filename - --output-filename ~/downloads/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"))
-        hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window --raw | satty --filename - --output-filename ~/downloads/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"))
+        -- printscreen: region / focused monitor / clicked window; saves + copies
+        local shot = "hyprshot -o ~/downloads/screenshots -m "
+        hl.bind("Print", hl.dsp.exec_cmd(shot .. "region"))
+        hl.bind("CTRL + Print", hl.dsp.exec_cmd(shot .. "output -m active"))
+        hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. "window"))
 
         -- move focus with mod + hjkl
         hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))
