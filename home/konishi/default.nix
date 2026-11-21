@@ -49,6 +49,8 @@
     # The screen actually shared in every call; skips the xdph picker entirely.
     shareOutput = "DP-1";
     panelScale = 1.6;
+    # 4K at scale 1: GTK, Qt, mako and fuzzel text. See hyprland/text-scale.nix.
+    textScale = 1.5;
   };
 
   custom.gaming = {

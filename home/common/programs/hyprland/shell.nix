@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
+  inherit (config.custom.hyprland) scaled;
   c = (import ../../theme/palette.nix).mocha;
 in
 {
@@ -9,7 +10,7 @@ in
       main = {
         terminal = "${pkgs.kitty}/bin/kitty";
         layer = "overlay";
-        font = "FiraCode Nerd Font:size=12";
+        font = "FiraCode Nerd Font:size=${toString (scaled 12)}";
         icon-theme = "Papirus-Dark";
         lines = 12;
         width = 40;
@@ -25,9 +26,10 @@ in
   services.mako = {
     enable = true;
     settings = {
-      font = "FiraCode Nerd Font 11";
+      font = "FiraCode Nerd Font ${toString (scaled 11)}";
       border-radius = 12;
       border-size = 1;
+      width = scaled 300;
       padding = "14";
       margin = "12";
       default-timeout = 6000;

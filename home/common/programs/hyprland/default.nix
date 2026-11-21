@@ -175,6 +175,7 @@ in
     ./eww
     ./kbptr.nix
     ./shell.nix
+    ./text-scale.nix
     ./wallpapers.nix
   ];
 
