@@ -25,16 +25,42 @@ in
 
   services.mako = {
     enable = true;
+    # Themed by hand rather than catppuccin.mako: its include sorts after
+    # background-color and would undo the translucency. Shape matches the
+    # Hyprland windows (2px border, 10px corners, 8px from the screen edge).
     settings = {
       font = "FiraCode Nerd Font ${toString (scaled 11)}";
-      border-radius = 12;
-      border-size = 1;
-      width = scaled 300;
-      padding = "14";
-      margin = "12";
+      background-color = "#${c.base}f2";
+      text-color = "#${c.text}";
+      border-color = "#${c.mauve}";
+      progress-color = "over #${c.surface0}";
+      border-radius = 10;
+      border-size = 2;
+      width = scaled 360;
+      padding = "12,16";
+      margin = "8";
+      outer-margin = "4";
+      icon-path = "${pkgs.papirus-icon-theme}/share/icons/Papirus-Dark";
+      max-icon-size = scaled 48;
+      format = "<span size='small' foreground='#${c.subtext0}'>%a</span>\\n<b>%s</b>\\n%b";
+      max-visible = 4;
+      group-by = "app-name";
       default-timeout = 6000;
       anchor = "top-right";
       layer = "overlay";
+
+      "urgency=low" = {
+        border-color = "#${c.surface1}";
+        default-timeout = 4000;
+      };
+      "urgency=critical" = {
+        border-color = "#${c.red}";
+        default-timeout = 0;
+      };
+      # Grouped notifications show a count instead of repeating the app name.
+      grouped = {
+        format = "<span size='small' foreground='#${c.subtext0}'>%a · %g</span>\\n<b>%s</b>\\n%b";
+      };
     };
   };
 
