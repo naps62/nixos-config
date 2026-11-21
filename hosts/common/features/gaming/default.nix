@@ -20,6 +20,13 @@
   # CPU-governor / scheduling boost via `gamemoderun %command%`.
   programs.gamemode.enable = true;
 
+  # Always-on, latency-focused sched_ext scheduler. gamemode only acts on
+  # `gamemoderun` launches. `scxctl` switches or stops it.
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
+  };
+
   # Micro-compositor used for tear-free, frame-paced output and upscaling.
   # capSysNice lets it use realtime scheduling (`--rt`), which also helps the
   # Sunshine capture path stay smooth.

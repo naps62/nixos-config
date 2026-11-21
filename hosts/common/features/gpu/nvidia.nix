@@ -24,4 +24,12 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   programs.xwayland.enable = true;
+
+  # The driver caps its on-disk shader cache (~1 GB) and prunes it, so big
+  # games recompile shaders and stutter on later launches. 12 GB cap, no
+  # pruning.
+  environment.sessionVariables = {
+    __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
+    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+  };
 }

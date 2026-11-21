@@ -24,6 +24,9 @@
     silent = true;
   };
 
+  # Kernel NT sync driver; Proton-GE uses /dev/ntsync when present.
+  boot.kernelModules = [ "ntsync" ];
+
   systemd.services.transmission.wantedBy = lib.mkForce [ ];
 
   # Set here rather than in hardware-configuration.nix so it survives a
