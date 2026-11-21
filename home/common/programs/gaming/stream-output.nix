@@ -89,9 +89,11 @@ let
         done
       }
       is_pad_client() {
-        local c
-        for c in ${lib.escapeShellArgs cfg.controllerOnlyClients}; do
-          if [ "$c" = "*" ] || [ "$c" = "''${SUNSHINE_CLIENT_NAME:-}" ]; then return 0; fi
+        local c pats=(${lib.escapeShellArgs cfg.controllerOnlyClients})
+        shopt -s nocasematch
+        for c in ''${pats[@]+"''${pats[@]}"}; do
+          # shellcheck disable=SC2053 # $c is a glob on purpose
+          if [[ "''${SUNSHINE_CLIENT_NAME:-}" == $c ]]; then return 0; fi
         done
         return 1
       }
@@ -206,14 +208,12 @@ in
     controllerOnlyClients = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [
-        "SHIELD"
-        "*"
-      ];
+      example = [ "*shield*" ];
       description = ''
-        Moonlight client names (as Sunshine's web UI lists them) that play with
-        a gamepad only. For these, Sunshine's virtual keyboard and mouse are
-        ignored and the stream never takes local focus. "*" matches every client.
+        Case-insensitive globs over Moonlight client names (as Sunshine's web
+        UI lists them) that play with a gamepad only. For these, Sunshine's
+        virtual keyboard and mouse are ignored and the stream never takes
+        local focus. "*" matches every client.
       '';
     };
 

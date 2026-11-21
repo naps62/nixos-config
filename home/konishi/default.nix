@@ -59,6 +59,9 @@
     # Moonlight streams a virtual output with the game workspace (SUPER+0) on
     # it, instead of DP-1.
     streamOutput.enable = true;
+    # The Shield streams to the TV with a controller; the desk keeps keyboard
+    # and mouse meanwhile.
+    streamOutput.controllerOnlyClients = [ "*shield*" ];
   };
 
   # 4K@1x monitors render the Electron AI apps tiny; scale their UI up. Tune to taste.
