@@ -5,8 +5,8 @@ in
 {
   imports = [ inputs.catppuccin.homeModules.catppuccin ];
 
-  # Ports are opted into one by one: kitty, tmux, eww, swaync, hyprlock and the
-  # GTK side are themed by hand from ./palette.nix instead.
+  # Ports are opted into one by one: kitty, tmux, eww, swaync, fuzzel,
+  # hyprlock and the GTK side are themed by hand from ./palette.nix instead.
   catppuccin = {
     enable = true;
     autoEnable = false;
@@ -15,7 +15,6 @@ in
 
     bat.enable = true;
     btop.enable = true;
-    fuzzel.enable = true;
     yazi.enable = true;
     zathura.enable = true;
   };

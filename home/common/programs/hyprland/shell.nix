@@ -13,13 +13,36 @@ in
         layer = "overlay";
         font = "FiraCode Nerd Font:size=${toString (scaled 12)}";
         icon-theme = "Papirus-Dark";
-        lines = 12;
-        width = 40;
-        inner-pad = 8;
+        prompt = "'󰍉  '";
+        placeholder = "Search";
+        lines = 10;
+        width = 42;
+        horizontal-pad = 20;
+        vertical-pad = 16;
+        inner-pad = 12;
+        line-height = scaled 26;
+        # dmenu pickers (screenshot) shrink to their entries.
+        minimal-lines = true;
+      };
+      # Themed by hand rather than catppuccin.fuzzel: its include sits in [main],
+      # which sorts after [colors] and would override it. Shape matches the
+      # Hyprland windows.
+      colors = {
+        background = "${c.base}e6";
+        text = "${c.text}ff";
+        prompt = "${c.mauve}ff";
+        placeholder = "${c.overlay1}ff";
+        input = "${c.text}ff";
+        match = "${c.mauve}ff";
+        selection = "${c.surface0}ff";
+        selection-text = "${c.text}ff";
+        selection-match = "${c.mauve}ff";
+        counter = "${c.overlay1}ff";
+        border = "${c.mauve}ff";
       };
       border = {
-        radius = 12;
-        width = 1;
+        radius = 10;
+        width = 2;
       };
     };
   };

@@ -57,6 +57,7 @@ let
     name = "screenshot";
     runtimeInputs = with pkgs; [
       fuzzel
+      gawk
       slurp
       grim
       jq
@@ -328,6 +329,7 @@ in
 
         -- layer rules
         hl.layer_rule({ match = { namespace = "eww-panel" }, blur = true, xray = true, ignore_alpha = 0.5 })
+        hl.layer_rule({ match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
         hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
         hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
 

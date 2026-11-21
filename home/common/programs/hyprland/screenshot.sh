@@ -3,12 +3,14 @@ dir="$HOME/downloads/screenshots"
 # Catppuccin Mocha: dim the screen, clear selection, mauve border.
 slurp_style=(-b '#11111b99' -s '#00000000' -c '#cba6f7ff' -B '#cba6f733' -w 3 -F 'FiraCode Nerd Font')
 
-menu() { fuzzel --dmenu --prompt "$1 " --lines "$2"; }
+# Entries are "<glyph>  <word>"; only the last word is used.
+menu() { fuzzel --dmenu --prompt "$1  " --width 26 | awk '{print $NF}'; }
 
-mode=$(printf 'Region\nScreen\nWindow\n' | menu "Screenshot:" 3) || exit 0
+mode=$(printf '󰩭  Region\n󰍹  Screen\n󰖯  Window\n' | menu "󰄀") || exit 0
+[ -n "$mode" ] || exit 0
 
 # Typing any other number of seconds works too.
-delay=$(printf 'Now\n3s\n5s\n10s\n' | menu "Delay:" 4) || exit 0
+delay=$(printf '󰄉  Now\n󰔛  3s\n󰔛  5s\n󰔛  10s\n' | menu "󰔛") || exit 0
 delay=${delay%s}
 [ "$delay" = Now ] && delay=0
 case "$delay" in '' | *[!0-9]*) exit 1 ;; esac
