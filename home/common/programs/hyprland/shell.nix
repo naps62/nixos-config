@@ -328,10 +328,11 @@ in
       control-center-margin-top = 8;
       control-center-margin-bottom = 8;
       control-center-margin-right = 8;
-      # fit-to-screen stretches the centre to full height and ignores
-      # control-center-positionY; a fixed height lets it sit at the bottom.
+      # fit-to-screen stretches the centre to full height. A fixed height
+      # clips the buttons: swaync sizes the inner box to it, before padding.
+      # -1 fits the content, anchored at the bottom.
       fit-to-screen = false;
-      control-center-height = scaled 800;
+      control-center-height = -1;
       timeout = 6;
       timeout-low = 4;
       timeout-critical = 0;
@@ -377,6 +378,8 @@ in
               command = closeAnd config.custom.hyprland.wallpaperPickCommand;
             }
             {
+        # Grow with the list instead of scrolling inside a fixed slot.
+        notifications.vexpand = false;
               label = "󰂯";
               command = closeAnd "${pkgs.blueman}/bin/blueman-manager";
             }
