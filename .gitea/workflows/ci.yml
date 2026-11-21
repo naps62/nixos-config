@@ -30,7 +30,7 @@ jobs:
       - name: Evaluate NixOS + home configs
         run: |
           set -euo pipefail
-          for h in arrakis konishi; do
+          for h in arrakis fw konishi; do
             echo "== nixos/$h =="
             nix eval --raw ".#nixosConfigurations.$h.config.system.build.toplevel.drvPath"; echo
             echo "== home/naps62@$h =="

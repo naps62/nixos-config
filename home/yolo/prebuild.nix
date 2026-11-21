@@ -1,5 +1,5 @@
 { lib, pkgs, ... }:
-# Fills hosts/yolo/binary-cache.nix with arrakis and konishi builds whenever
+# Fills hosts/yolo/binary-cache.nix with arrakis, fw and konishi builds whenever
 # nixos-config main moves. A user unit: slicer, rev and agent-skills are
 # private, and only this user's git credential helper (tea) can fetch them.
 let
@@ -9,8 +9,10 @@ let
   # out-link name -> flake attribute
   targets = {
     arrakis-home = ''homeConfigurations."naps62@arrakis".activationPackage'';
+    fw-home = ''homeConfigurations."naps62@fw".activationPackage'';
     konishi-home = ''homeConfigurations."naps62@konishi".activationPackage'';
     arrakis-system = "nixosConfigurations.arrakis.config.system.build.toplevel";
+    fw-system = "nixosConfigurations.fw.config.system.build.toplevel";
     konishi-system = "nixosConfigurations.konishi.config.system.build.toplevel";
   };
 
@@ -44,7 +46,7 @@ let
 in
 {
   systemd.user.services.nix-prebuild = {
-    Unit.Description = "Pre-build arrakis and konishi from nixos-config main for the binary cache";
+    Unit.Description = "Pre-build arrakis, fw and konishi from nixos-config main for the binary cache";
     Service = {
       Type = "oneshot";
       ExecStart = lib.getExe prebuild;

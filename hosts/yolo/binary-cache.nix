@@ -1,5 +1,5 @@
 _:
-# Serves this VM's store to arrakis and konishi (hosts/common/features/yolo-cache.nix).
+# Serves this VM's store to arrakis, fw and konishi (hosts/common/features/yolo-cache.nix).
 # home/yolo/prebuild.nix fills it from nixos-config main.
 let
   addr = "10.7.10.2";

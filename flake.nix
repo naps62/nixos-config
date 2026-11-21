@@ -140,6 +140,7 @@
     {
       nixosConfigurations = {
         arrakis = mkNixOS "arrakis";
+        fw = mkNixOS "fw";
         konishi = mkNixOS "konishi";
         yolo = mkNixOS "yolo";
       };
@@ -148,6 +149,7 @@
       # (nh home tries "$USER@$(hostname)", not the bare hostname).
       homeConfigurations = {
         "naps62@arrakis" = mkHome "arrakis" x86;
+        "naps62@fw" = mkHome "fw" x86;
         "naps62@konishi" = mkHome "konishi" x86;
         "naps62@yolo" = mkHome "yolo" x86;
       };
