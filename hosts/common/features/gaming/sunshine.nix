@@ -77,8 +77,9 @@ in
         runtimeInputs = [ pkgs.procps ];
         text = ''
           # Match the full command line: Hyprland's comm is ".Hyprland-wrapp",
-          # so `pgrep -x Hyprland` never matched and wlr was never used.
-          if pgrep -u "$(id -u)" -f '/bin/Hyprland( |$)' >/dev/null; then
+          # so `pgrep -x Hyprland` never matched. start-hyprland (the SDDM
+          # session) execs a bare `Hyprland`, so argv0 has no /bin/ either.
+          if pgrep -u "$(id -u)" -f '(^|/)Hyprland( |$)' >/dev/null; then
             exec ${lib.getExe config.services.sunshine.package} ${lib.escapeShellArgs cfg.hyprlandArgs} "$@"
           fi
           # Gamescope has no Wayland display for Qt, and Sunshine's tray aborts
