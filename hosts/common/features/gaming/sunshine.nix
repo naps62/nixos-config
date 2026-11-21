@@ -84,6 +84,9 @@ in
           fi
           # Gamescope has no Wayland display for Qt, and Sunshine's tray aborts
           # the whole process when Qt finds none (core dump, then start-limit).
+          # Switching from Hyprland leaves its WAYLAND_DISPLAY in the user
+          # manager; Sunshine then fails to init capture and finds no encoder.
+          unset WAYLAND_DISPLAY
           exec ${config.security.wrapperDir}/sunshine-kms capture=kms system_tray=disabled "$@"
         '';
       }
