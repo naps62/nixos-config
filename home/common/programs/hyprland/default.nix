@@ -51,6 +51,20 @@ let
   # then capture the whole screen with kooha/wf-recorder — the preview is in the
   # recording. v4l2 only (won't work with the laptop's IPU6 cam). Optional device
   # arg, e.g. `webcam /dev/video2`.
+  screenshot = pkgs.writeShellApplication {
+    name = "screenshot";
+    runtimeInputs = with pkgs; [
+      fuzzel
+      slurp
+      grim
+      jq
+      wl-clipboard
+      libnotify
+      hyprPkgs.hyprland
+    ];
+    text = builtins.readFile ./screenshot.sh;
+  };
+
   webcam = pkgs.writeShellScriptBin "webcam" ''
     dev="''${1:-/dev/video0}"
     exec ${pkgs.mpv}/bin/mpv \
@@ -166,7 +180,7 @@ in
     home.packages = with pkgs; [
       hyprcursor
       pamixer
-      hyprshot
+      screenshot
       wl-clipboard
       playerctl
       hyprsunset
@@ -384,11 +398,8 @@ in
 
         hl.bind(mod .. " + space", hl.dsp.exec_cmd("fuzzel"))
 
-        -- printscreen: region / focused monitor / clicked window; saves + copies
-        local shot = "hyprshot -o ~/downloads/screenshots -m "
-        hl.bind("Print", hl.dsp.exec_cmd(shot .. "region"))
-        hl.bind("CTRL + Print", hl.dsp.exec_cmd(shot .. "output -m active"))
-        hl.bind("SHIFT + Print", hl.dsp.exec_cmd(shot .. "window"))
+        -- printscreen: menu for region / screen / window, then delay
+        hl.bind("Print", hl.dsp.exec_cmd("screenshot"))
 
         -- move focus with mod + hjkl
         hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))
