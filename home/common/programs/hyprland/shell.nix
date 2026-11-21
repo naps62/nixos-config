@@ -251,12 +251,19 @@ let
   swayncClient = "${pkgs.swaynotificationcenter}/bin/swaync-client";
   # Close the centre, then start the app detached so it outlives the click.
   closeAnd = cmd: "${swayncClient} -cp; ${pkgs.util-linux}/bin/setsid --fork ${cmd}";
+  # A soft rfkill block makes `power on` fail, so lift it first. Errors go to
+  # a notification, since swaync discards the command's output.
   bluetoothToggle = pkgs.writeShellScript "swaync-bluetooth-toggle" ''
     if [ "$SWAYNC_TOGGLE_STATE" = true ]; then
-      ${bluetoothctl} power on
+      ${pkgs.util-linux}/bin/rfkill unblock bluetooth 2>/dev/null
+      out=$(${bluetoothctl} power on 2>&1)
     else
-      ${bluetoothctl} power off
+      out=$(${bluetoothctl} power off 2>&1)
     fi
+    case "$out" in
+      *succeeded*) ;;
+      *) ${pkgs.libnotify}/bin/notify-send -a Bluetooth -u low "Bluetooth" "$out" ;;
+    esac
   '';
   bluetoothState = pkgs.writeShellScript "swaync-bluetooth-state" ''
     if ${bluetoothctl} show | ${pkgs.gnugrep}/bin/grep -q "Powered: yes"; then
