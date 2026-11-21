@@ -1,6 +1,5 @@
 {
   inputs,
-  lib,
   ...
 }:
 {
@@ -49,11 +48,6 @@
   ];
 
   users.users.naps62.extraGroups = [ "video" ];
-
-  # laptop.nix uses auto-cpufreq. nixos-hardware's laptop profile turns TLP on
-  # whenever power-profiles-daemon is off, and the two would fight over the
-  # CPU governor.
-  services.tlp.enable = lib.mkForce false;
 
   # Lid closed: suspend, then hibernate after 2h so a forgotten laptop never
   # drains flat. Needs the LUKS swap partition from INSTALL.md, at least as big
