@@ -265,14 +265,16 @@ let
   waygaps = inputs.waygaps.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (o: {
     patches = (o.patches or [ ]) ++ [ ./waygaps-hyprland.patch ];
   });
-  # waygaps runs enter/leave in separate shells; leave kills the pending timer.
-  hotcornerDwell = pkgs.writeShellScript "hotcorner-dwell" ''
-    pidfile="$XDG_RUNTIME_DIR/hotcorner-dwell.pid"
+  # hot-dwell enter|leave <name> [command...]. waygaps runs enter and leave
+  # in separate shells; leave kills the pending timer.
+  hotDwell = pkgs.writeShellScript "hot-dwell" ''
+    pidfile="$XDG_RUNTIME_DIR/hot-dwell-$2.pid"
     case "$1" in
       enter)
+        shift 2
         ${pkgs.coreutils}/bin/sleep 0.3 &
         echo $! > "$pidfile"
-        wait $! && exec ${swayncClient} -t -sw
+        wait $! && exec "$@"
         ;;
       leave)
         [ -f "$pidfile" ] && kill "$(cat "$pidfile")" 2>/dev/null
@@ -280,16 +282,30 @@ let
         ;;
     esac
   '';
-  waygapsConfig = (pkgs.formats.toml { }).generate "waygaps.toml" {
-    notifications = {
-      anchor = "bottom-right";
-      size = 6;
-      commands = [
-        [ "enter" "${hotcornerDwell} enter" ]
-        [ "leave" "${hotcornerDwell} leave" ]
-      ];
-    };
-  };
+  hotZone = name: command: [
+    [ "enter" "${hotDwell} enter ${name} ${command}" ]
+    [ "leave" "${hotDwell} leave ${name}" ]
+  ];
+  overviewMargin = config.custom.hyprland.overviewEdgeMargin;
+  hyprctl = "${inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland}/bin/hyprctl";
+  waygapsConfig = (pkgs.formats.toml { }).generate "waygaps.toml" (
+    {
+      notifications = {
+        anchor = "bottom-right";
+        size = 6;
+        commands = hotZone "notifications" "${swayncClient} -t -sw";
+      };
+    }
+    // lib.optionalAttrs (overviewMargin != null) {
+      overview = {
+        anchor = "top";
+        size = 6;
+        start-margin = overviewMargin;
+        end-margin = overviewMargin;
+        commands = hotZone "overview" "${hyprctl} eval 'overview_toggle()'";
+      };
+    }
+  );
 
   cfgDir = config.xdg.configHome;
   # The previous generation managed themes/catppuccin as a real directory;

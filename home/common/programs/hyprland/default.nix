@@ -109,6 +109,14 @@ in
         other modules that blank outputs (e.g. the Sunshine stream hooks).
       '';
     };
+    overviewEdgeMargin = lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      default = null;
+      description = ''
+        Pixels left free at each end of the top screen edge. The rest is a hot
+        edge that toggles the overview after a 300ms rest. null disables it.
+      '';
+    };
     yaziSize = lib.mkOption {
       type = lib.types.str;
       default = "1400 1400";

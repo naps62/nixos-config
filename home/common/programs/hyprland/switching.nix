@@ -142,7 +142,10 @@ in
         hl.exec_cmd("${qs} -c switcher ipc call switcher expose '" .. table.concat(parts, ";") .. "'")
       end
 
-      hl.bind("SUPER + TAB", function() overview(not overview_open) end)
+      local function overview_toggle() overview(not overview_open) end
+      -- Global so the top hot edge can call it through `hyprctl eval`.
+      _G.overview_toggle = overview_toggle
+      hl.bind("SUPER + TAB", overview_toggle)
       hl.bind("SUPER + GRAVE", spread)
 
       hl.gesture({ fingers = 3, direction = "up", action = function()
