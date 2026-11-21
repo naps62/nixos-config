@@ -257,6 +257,34 @@ let
     fi
   '';
 
+  # Hot corner: rest the pointer in the bottom-right corner for 300ms to
+  # toggle the notification centre. 6px, so it doesn't catch normal clicks.
+  # Own script because waycorner aborts on current wl_shm.
+  hotcorner =
+    let
+      python = pkgs.python3.withPackages (p: [ p.pygobject3 ]);
+    in
+    pkgs.writeShellScript "hotcorner" ''
+      export GI_TYPELIB_PATH=${
+        lib.makeSearchPath "lib/girepository-1.0" (
+          with pkgs;
+          [
+            gtk4
+            gtk4-layer-shell
+            glib.out
+            gobject-introspection
+            pango.out
+            gdk-pixbuf
+            harfbuzz
+            graphene
+          ]
+        )
+      }
+      # gtk4-layer-shell must load before libwayland-client.
+      export LD_PRELOAD=${pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so
+      exec ${python}/bin/python3 ${./hotcorner.py} 6 300 ${swayncClient} -t -sw
+    '';
+
   cfgDir = config.xdg.configHome;
   # The previous generation managed themes/catppuccin as a real directory;
   # an empty leftover would make ln put the link inside it.
@@ -305,8 +333,11 @@ in
   services.swaync = {
     enable = true;
     settings = {
+      # Bottom-right, next to the hot corner that opens the centre.
       positionX = "right";
-      positionY = "top";
+      positionY = "bottom";
+      control-center-positionX = "right";
+      control-center-positionY = "bottom";
       layer = "overlay";
       control-center-layer = "overlay";
       layer-shell = true;
@@ -423,6 +454,19 @@ in
   };
 
   services.hyprpolkitagent.enable = true;
+
+  systemd.user.services.hotcorner = {
+    Unit = {
+      Description = "Hot corners";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+    Service = {
+      ExecStart = toString hotcorner;
+      Restart = "on-failure";
+    };
+  };
 
   xdg.configFile = lib.mergeAttrsList (
     map (f: {
