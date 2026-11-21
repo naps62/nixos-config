@@ -30,13 +30,15 @@ case "$mode" in
   *) exit 0 ;;
 esac
 
-if [ "$delay" -gt 0 ]; then
-  notify-send -t $((delay * 1000)) -a screenshot "Screenshot in ${delay}s"
-  sleep "$delay"
-else
-  # Let fuzzel's surface unmap so it isn't in the shot.
-  sleep 0.2
-fi
+# One notification, replaced in place each second, then expired so it isn't
+# in the shot. The final sleep also lets fuzzel/slurp surfaces unmap.
+id=0
+for ((i = delay; i > 0; i--)); do
+  id=$(notify-send -p -r "$id" -t 1500 -a screenshot "Screenshot in ${i}s")
+  sleep 1
+done
+[ "$id" -gt 0 ] && notify-send -r "$id" -t 1 -a screenshot "Screenshot"
+sleep 0.3
 
 mkdir -p "$dir"
 file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
