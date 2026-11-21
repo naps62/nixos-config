@@ -7,6 +7,7 @@
 }:
 let
   inherit (config.custom.hyprland) scaled;
+  tui = config.custom.hyprland.tuiCommands;
   palette = import ../../theme/palette.nix;
   c = palette.mocha;
   px = n: "${toString (scaled n)}px";
@@ -413,7 +414,7 @@ in
           cmd_setter = "${wpctl} set-volume @DEFAULT_AUDIO_SOURCE@ $value%";
         };
         buttons-grid = {
-          buttons-per-row = 6;
+          buttons-per-row = 7;
           actions = [
             {
               label = "󰑐";
@@ -425,11 +426,15 @@ in
             }
             {
               label = "󰂯";
-              command = closeAnd "${pkgs.blueman}/bin/blueman-manager";
+              command = closeAnd tui.bluetui;
             }
             {
               label = "󰖩";
-              command = closeAnd "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
+              command = closeAnd tui.impala;
+            }
+            {
+              label = "󰕾";
+              command = closeAnd tui.wiremix;
             }
             {
               label = "󰌾";

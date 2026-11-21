@@ -272,6 +272,8 @@ in
       control-center-preferred-output = cfg.localOutput;
     };
 
+    custom.hyprland.osdOutput = lib.mkIf (cfg.localOutput != null) cfg.localOutput;
+
     home.packages = [ sunshine-stream ];
 
     # Sunshine has hooks for app launch and quit only, not for a client

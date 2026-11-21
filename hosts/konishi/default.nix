@@ -9,6 +9,8 @@
     ../common/global
     ../common/features/user.nix
     ../common/features/networking.nix
+    ../common/features/iwd.nix
+    ../common/features/localsend.nix
     ../common/features/gpu/nvidia.nix
     ../common/features/display
     ../common/features/display/plasma.nix

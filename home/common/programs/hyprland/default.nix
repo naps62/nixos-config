@@ -10,7 +10,9 @@ let
 
   hyprPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
 
-  osd = "${pkgs.swayosd}/bin/swayosd-client";
+  osd =
+    "${pkgs.swayosd}/bin/swayosd-client"
+    + lib.optionalString (cfg.osdOutput != null) " --monitor ${cfg.osdOutput}";
 
   c = (import ../../theme/palette.nix).mocha;
 
@@ -63,6 +65,8 @@ let
       jq
       wl-clipboard
       libnotify
+      satty
+      coreutils
       hyprPkgs.hyprland
     ];
     text = builtins.readFile ./screenshot.sh;
@@ -161,6 +165,12 @@ in
         landscape one.
       '';
     };
+    osdOutput = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "DP-1";
+      description = "Output the swayosd popup is drawn on. null follows focus.";
+    };
     shareOutput = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -179,6 +189,7 @@ in
     ./shell.nix
     ./switching.nix
     ./text-scale.nix
+    ./tools.nix
     ./tray.nix
     ./wallpapers.nix
   ];
@@ -430,6 +441,8 @@ in
 
         -- printscreen: menu for region / screen / window, then delay
         hl.bind("Print", hl.dsp.exec_cmd("screenshot"))
+        -- shift+printscreen: region straight into satty for annotating
+        hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot annotate"))
 
         -- move focus with mod + hjkl
         hl.bind(mod .. " + H", hl.dsp.focus({ direction = "left" }))

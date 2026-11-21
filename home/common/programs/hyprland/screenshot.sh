@@ -6,6 +6,14 @@ slurp_style=(-b '#11111b99' -s '#00000000' -c '#cba6f7ff' -B '#cba6f733' -w 3 -F
 # Entries are "<glyph>  <word>"; only the last word is used.
 menu() { walker --dmenu --placeholder "$1" --nohints --width 320 --maxheight 180 | awk '{print $NF}'; }
 
+# `screenshot annotate`: pick a region and open it straight in satty.
+if [ "${1:-}" = annotate ]; then
+  geom=$(slurp "${slurp_style[@]}" -d) || exit 0
+  sleep 0.2
+  grim -g "$geom" - | satty --filename -
+  exit 0
+fi
+
 mode=$(printf '󰩭  Region\n󰍹  Screen\n󰖯  Window\n' | menu "Screenshot") || exit 0
 [ -n "$mode" ] || exit 0
 
@@ -46,4 +54,10 @@ mkdir -p "$dir"
 file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
 grim -g "$geom" "$file"
 wl-copy --type image/png < "$file"
-notify-send -a screenshot -i "$file" "Screenshot saved" "$file"
+
+# The Annotate button opens the saved shot in satty. The timeout stops the
+# waiting notify-send from lingering once the notification is long gone.
+(
+  action=$(timeout 300 notify-send -a screenshot -i "$file" -A annotate=Annotate "Screenshot saved" "$file") || true
+  if [ "$action" = annotate ]; then exec satty --filename "$file"; fi
+) &

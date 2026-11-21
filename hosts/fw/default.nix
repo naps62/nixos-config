@@ -12,6 +12,8 @@
     ../common/features/user.nix
     ../common/features/laptop.nix
     ../common/features/networking.nix
+    ../common/features/iwd.nix
+    ../common/features/localsend.nix
     ../common/features/gpu/intel-graphics.nix
     ../common/features/display
     ../common/features/pipewire.nix
