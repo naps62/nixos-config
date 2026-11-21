@@ -15,6 +15,15 @@ PanelWindow {
     // false while cards fly back to where the windows really are
     property bool spread: false
     property var cards: []
+    // Cards stay put until every thumbnail has a frame; drawing them earlier
+    // flashes an empty card over the real window.
+    property int ready: 0
+    onReadyChanged: {
+        if (open && !spread && ready >= cards.length) {
+            startTimer.stop();
+            spread = true;
+        }
+    }
 
     readonly property int gap: 32
     // room for the app icon that hangs off each card's bottom edge
@@ -55,8 +64,9 @@ PanelWindow {
         expose.layout(wins, expose.screen.width, expose.screen.height);
         expose.cards = wins;
         expose.spread = false;
+        expose.ready = 0;
         expose.open = true;
-        Qt.callLater(() => expose.spread = true);
+        startTimer.restart();
     }
 
     // Map a Hyprland window address to its foreign-toplevel handle, which is
@@ -112,6 +122,12 @@ PanelWindow {
     }
 
     Timer {
+        id: startTimer
+        interval: 250
+        onTriggered: expose.spread = true
+    }
+
+    Timer {
         id: hideTimer
         interval: expose.animMs
         onTriggered: { expose.open = false; expose.cards = []; }
@@ -119,8 +135,9 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: expose.theme.panel
-        opacity: expose.spread ? 0.6 : 0
+        // Opaque, so the real windows don't show through behind the cards.
+        color: expose.theme.base
+        opacity: expose.spread ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: expose.animMs; easing.type: Easing.OutCubic } }
     }
 
@@ -142,6 +159,7 @@ PanelWindow {
             id: card
             required property var modelData
 
+            opacity: thumb.hasContent || expose.spread ? 1 : 0
             x: expose.spread ? modelData.tx : modelData.x
             y: expose.spread ? modelData.ty : modelData.y
             width: expose.spread ? modelData.tw : modelData.w
@@ -158,7 +176,9 @@ PanelWindow {
                 color: expose.theme.mantle
 
                 ScreencopyView {
+                    id: thumb
                     anchors.fill: parent
+                    onHasContentChanged: if (hasContent) expose.ready++
                     captureSource: expose.open ? card.modelData.toplevel : null
                     live: true
                 }

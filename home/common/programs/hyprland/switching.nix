@@ -160,7 +160,7 @@ in
       -- Releasing Alt picks the highlighted window.
       hl.bind("ALT + ALT_L", hl.dsp.exec_cmd("${qs} -c switcher ipc call switcher commit"), { release = true, transparent = true, ignore_mods = true })
 
-      hl.layer_rule({ match = { namespace = "qs-expose" }, blur = true, ignore_alpha = 0.3, no_anim = true })
+      hl.layer_rule({ match = { namespace = "qs-expose" }, no_anim = true })
       hl.layer_rule({ match = { namespace = "qs-switcher" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
     '';
   };

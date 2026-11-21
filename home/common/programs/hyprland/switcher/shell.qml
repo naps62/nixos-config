@@ -24,6 +24,7 @@ ShellRoot {
     // @name@ placeholders are filled from the Catppuccin palette by switching.nix.
     readonly property QtObject theme: QtObject {
         readonly property color panel: "#d9@base@"
+        readonly property color base: "#@base@"
         readonly property color mantle: "#@mantle@"
         readonly property color surface0: "#@surface0@"
         readonly property color surface1: "#@surface1@"
