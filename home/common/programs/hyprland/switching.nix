@@ -59,6 +59,8 @@ in
             workspaceInactiveBorder = "rgb(${c.surface1})",
             workspaceBorderSize = 2,
             centerAligned = true,
+            -- Draw over windows instead of shrinking them, which flickers.
+            affectStrut = false,
             autoDrag = true,
             exitOnClick = true,
             switchOnDrop = true,
