@@ -124,9 +124,33 @@ in
         if overview_open then overview(false) else spread() end
       end })
 
+      local function clean(str)
+        local out = tostring(str or ""):gsub("[^%w%._%- ]", "")
+        return out
+      end
+
+      -- Every window outside special workspaces, most recently focused first.
+      local function window_list()
+        local wins = {}
+        for _, w in ipairs(hl.get_windows()) do
+          if w.mapped and not w.hidden and w.workspace and w.workspace.id > 0 then
+            table.insert(wins, w)
+          end
+        end
+        local function rank(w)
+          return (w.focus_history_id or -1) < 0 and math.huge or w.focus_history_id
+        end
+        table.sort(wins, function(a, b) return rank(a) < rank(b) end)
+        local parts = {}
+        for _, w in ipairs(wins) do
+          table.insert(parts, table.concat({ w.address, w.workspace.id, clean(w.workspace.name), clean(w.class) }, ","))
+        end
+        return table.concat(parts, ";")
+      end
+
       local function switcher(fn)
         return function()
-          hl.exec_cmd("${qs} -c switcher ipc call switcher " .. fn .. " " .. hl.get_active_monitor().name)
+          hl.exec_cmd("${qs} -c switcher ipc call switcher " .. fn .. " " .. hl.get_active_monitor().name .. " '" .. window_list() .. "'")
         end
       end
       hl.bind("ALT + TAB", switcher("next"))

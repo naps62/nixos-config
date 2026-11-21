@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -10,11 +11,15 @@ import Quickshell.Widgets
 ShellRoot {
     id: root
 
-    property var mru: []
     property var items: []
     property int index: 0
     property bool open: false
     property string monitor: ""
+
+    // Touch both window lists at startup: they bind their protocol lazily and
+    // would still be empty on the first Alt+Tab.
+    readonly property var waylandToplevels: ToplevelManager.toplevels
+    readonly property var hyprToplevels: Hyprland.toplevels
 
     // @name@ placeholders are filled from the Catppuccin palette by switching.nix.
     readonly property QtObject theme: QtObject {
@@ -27,37 +32,40 @@ ShellRoot {
         readonly property color subtext0: "#@subtext0@"
     }
 
-    function remember(t) {
-        if (!t) return;
-        root.mru = [t].concat(root.mru.filter(w => w !== t));
-    }
-
-    function ordered() {
-        const live = ToplevelManager.toplevels.values;
-        const known = root.mru.filter(w => live.includes(w));
-        return known.concat(live.filter(w => !known.includes(w)));
-    }
-
-    function show(step, sameApp, monitorName) {
-        if (!root.open) {
-            let list = root.ordered();
-            if (sameApp) {
-                const app = ToplevelManager.activeToplevel?.appId;
-                list = list.filter(w => w.appId === app);
-            }
-            if (list.length === 0) return;
-            root.items = list;
-            root.monitor = monitorName;
-            root.index = list.length > 1 ? (step > 0 ? 1 : list.length - 1) : 0;
-            root.open = true;
-        } else {
+    // data: "addr,workspaceId,workspaceName,class;..." for every window,
+    // most recently focused first (from Hyprland's focus history).
+    function show(step, sameApp, monitorName, data) {
+        if (root.open) {
             root.index = (root.index + step + root.items.length) % root.items.length;
+            return;
         }
+        let wins = data.split(";").filter(p => p.length > 0).map((p, mru) => {
+            const f = p.split(",");
+            return { address: f[0], ws: +f[1], wsName: f[2], appId: f[3], mru };
+        });
+        if (sameApp && wins.length > 0) wins = wins.filter(w => w.appId === wins[0].appId);
+
+        const used = [];
+        for (const w of wins) {
+            w.toplevel = windowSpread.resolve(w, used);
+            if (w.toplevel) used.push(w.toplevel);
+        }
+        wins = wins.filter(w => w.toplevel);
+        if (wins.length === 0) return;
+
+        const target = wins.length > 1 ? (step > 0 ? 1 : wins.length - 1) : 0;
+        wins.sort((a, b) => a.ws - b.ws || a.mru - b.mru);
+        wins.forEach((w, i) => w.groupStart = i === 0 || wins[i - 1].ws !== w.ws);
+
+        root.items = wins;
+        root.monitor = monitorName;
+        root.index = wins.findIndex(w => w.mru === target);
+        root.open = true;
     }
 
     function commit() {
         if (!root.open) return;
-        const t = root.items[root.index];
+        const t = root.items[root.index]?.toplevel;
         root.open = false;
         root.items = [];
         if (t) t.activate();
@@ -68,17 +76,12 @@ ShellRoot {
         root.items = [];
     }
 
-    Connections {
-        target: ToplevelManager
-        function onActiveToplevelChanged() { root.remember(ToplevelManager.activeToplevel); }
-    }
-
     IpcHandler {
         target: "switcher"
-        function next(monitor: string): void { root.show(1, false, monitor); }
-        function prev(monitor: string): void { root.show(-1, false, monitor); }
-        function nextApp(monitor: string): void { root.show(1, true, monitor); }
-        function prevApp(monitor: string): void { root.show(-1, true, monitor); }
+        function next(monitor: string, data: string): void { root.show(1, false, monitor, data); }
+        function prev(monitor: string, data: string): void { root.show(-1, false, monitor, data); }
+        function nextApp(monitor: string, data: string): void { root.show(1, true, monitor, data); }
+        function prevApp(monitor: string, data: string): void { root.show(-1, true, monitor, data); }
         function commit(): void { root.commit(); }
         function cancel(): void { root.cancel(); }
         function expose(data: string): void { windowSpread.show(data); }
@@ -123,8 +126,8 @@ ShellRoot {
             focus: true
             Keys.onEscapePressed: root.cancel()
             Keys.onReturnPressed: root.commit()
-            Keys.onLeftPressed: root.show(-1, false, root.monitor)
-            Keys.onRightPressed: root.show(1, false, root.monitor)
+            Keys.onLeftPressed: root.show(-1, false, root.monitor, "")
+            Keys.onRightPressed: root.show(1, false, root.monitor, "")
 
             Flickable {
                 id: flick
@@ -149,7 +152,9 @@ ShellRoot {
                             readonly property bool selected: index === root.index
 
                             Layout.preferredWidth: thumb.width + 12
-                            Layout.preferredHeight: panel.thumbHeight + 52
+                            Layout.preferredHeight: panel.thumbHeight + 52 + 24
+                            // extra space before each new workspace
+                            Layout.leftMargin: modelData.groupStart && index > 0 ? 28 : 0
 
                             onSelectedChanged: if (selected) {
                                 const left = card.x - flick.contentX;
@@ -157,8 +162,18 @@ ShellRoot {
                                 else if (left + card.width > flick.width) flick.contentX = card.x + card.width - flick.width;
                             }
 
+                            Text {
+                                visible: card.modelData.groupStart
+                                x: 6
+                                text: card.modelData.wsName || card.modelData.ws
+                                color: root.theme.subtext0
+                                font.pixelSize: 13
+                                font.bold: true
+                            }
+
                             Rectangle {
                                 anchors.fill: parent
+                                anchors.topMargin: 24
                                 radius: 10
                                 color: card.selected ? root.theme.surface0 : "transparent"
                                 border.width: 2
@@ -168,8 +183,8 @@ ShellRoot {
                             ScreencopyView {
                                 id: thumb
                                 x: 6
-                                y: 6
-                                captureSource: root.open ? card.modelData : null
+                                y: 30
+                                captureSource: root.open ? card.modelData.toplevel : null
                                 live: true
                                 height: panel.thumbHeight
                                 width: hasContent && sourceSize.height > 0
@@ -190,8 +205,8 @@ ShellRoot {
                                 anchors.verticalCenter: thumb.bottom
                                 implicitSize: 44
                                 source: {
-                                    const entry = DesktopEntries.heuristicLookup(card.modelData.appId);
-                                    return Quickshell.iconPath(entry?.icon ?? card.modelData.appId, "application-x-executable");
+                                    const entry = DesktopEntries.heuristicLookup(card.modelData.toplevel.appId);
+                                    return Quickshell.iconPath(entry?.icon ?? card.modelData.toplevel.appId, "application-x-executable");
                                 }
                             }
 
@@ -202,7 +217,7 @@ ShellRoot {
                                 width: parent.width - 16
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
-                                text: card.modelData.title || card.modelData.appId
+                                text: card.modelData.toplevel.title || card.modelData.toplevel.appId
                                 color: card.selected ? root.theme.text : root.theme.subtext0
                                 font.pixelSize: 13
                             }
