@@ -43,6 +43,18 @@
       url = "https://github.com/hyprwm/Hyprland";
       submodules = true;
     };
+    # Workspace overview plugin. Must build against our exact Hyprland, since
+    # plugins break on any ABI change.
+    hyprspace = {
+      url = "github:KZDKM/Hyprspace";
+      inputs.hyprland.follows = "hyprland";
+    };
+    # Alt+Tab switcher. nixpkgs lags behind the Hyprland 0.57 IPC fixes.
+    hyprshell = {
+      url = "github:H3rmt/hyprshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     # Catppuccin ports for apps we don't hand-theme (fuzzel, mako, yazi, ...).
     catppuccin = {
       url = "github:catppuccin/nix";
