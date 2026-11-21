@@ -78,6 +78,46 @@ let
       }
       has_workspace() { hyprctl workspaces -j | jq -e --arg w "''${ws#name:}" 'any(.[]; .name == $w)' >/dev/null; }
 
+      # Controller-only clients: Hyprland ignores Sunshine's virtual keyboard
+      # and mouse, and the stream never takes focus or the cursor, so the
+      # remote player uses a gamepad while the desk keeps keyboard and mouse.
+      pad_mode="$XDG_RUNTIME_DIR/sunshine-stream-pad"
+      set_virtual_input() {
+        local dev
+        for dev in ${lib.escapeShellArgs cfg.virtualInputDevices}; do
+          hl_eval "hl.device({ name = \"$dev\", enabled = $1 })"
+        done
+      }
+      is_pad_client() {
+        local c
+        for c in ${lib.escapeShellArgs cfg.controllerOnlyClients}; do
+          if [ "$c" = "*" ] || [ "$c" = "''${SUNSHINE_CLIENT_NAME:-}" ]; then return 0; fi
+        done
+        return 1
+      }
+      active_ws() { hyprctl activeworkspace -j | jq -r .name; }
+
+      # Moves the game workspace to $1, then either follows it with focus and
+      # cursor or, for a controller-only client, leaves local focus alone.
+      place() {
+        local target=$1 before
+        before=$(active_ws) || true
+        if has_workspace; then
+          hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
+        elif [ "$target" != "$out" ]; then
+          return 0
+        fi
+        if [ -e "$pad_mode" ]; then
+          if [ -n "$before" ] && [ "$before" != "''${ws#name:}" ]; then
+            hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$before\" }))"
+          fi
+          return 0
+        fi
+        hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+        warp_to "$target"
+        if [ "$target" = "$out" ]; then stream_cursor; else set_cursor ${toString hyprCfg.cursorSize}; fi
+      }
+
       case "''${1:-}" in
         do)
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} unlock || true"}
@@ -86,19 +126,22 @@ let
           h="''${SUNSHINE_CLIENT_HEIGHT:-${toString cfg.fallbackHeight}}"
           fps="''${SUNSHINE_CLIENT_FPS:-60}"
 
+          if is_pad_client; then
+            touch "$pad_mode"
+            set_virtual_input false
+          else
+            rm -f "$pad_mode"
+            set_virtual_input true
+          fi
+
           # Far from the real screens, so the local cursor cannot wander onto it.
           hl_eval "hl.monitor({ output = \"$out\", mode = \"''${w}x''${h}@''${fps}\", position = \"${cfg.position}\", scale = 1 })"
           has_output || hyprctl output create headless "$out" || true
           for _ in $(seq 50); do has_output && break; sleep 0.1; done
 
-          if has_workspace; then
-            hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$out\" }))"
-          fi
-          # Creates the workspace on the new output (workspace rule) if no game
-          # is running yet, and gives it keyboard focus for the remote player.
-          hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
-          warp_to "$out"
-          stream_cursor
+          # Without a game yet, the workspace is created on the stream output
+          # (workspace rule) when Big Picture or a game opens there.
+          place "$out"
           ;;
 
         undo)
@@ -106,27 +149,21 @@ let
           # keeps running there.
           if has_output; then hyprctl output remove "$out" || true; fi
           set_cursor ${toString hyprCfg.cursorSize}
+          set_virtual_input true
+          rm -f "$pad_mode"
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}
           ;;
 
-        attach | detach)
+        attach)
           # Moonlight's Disconnect keeps the app running, so undo does not run
           # and the output stays: Sunshine would capture DP-1 on resume if it
           # were gone. Only the workspace follows the client.
-          if [ "$1" = attach ]; then
-            has_output || exit 0
-            target=$out
-          else
-            target=$(hyprctl monitors -j | jq -r --arg o "$out" '[.[] | select(.name != $o)][0].name')
-          fi
-          if has_workspace; then
-            hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
-            hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
-          elif [ "$1" = attach ]; then
-            hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
-          fi
-          warp_to "$target"
-          if [ "$1" = attach ]; then stream_cursor; else set_cursor ${toString hyprCfg.cursorSize}; fi
+          has_output || exit 0
+          place "$out"
+          ;;
+
+        detach)
+          place "$(hyprctl monitors -j | jq -r --arg o "$out" '[.[] | select(.name != $o)][0].name')"
           ;;
 
         *)
@@ -166,6 +203,31 @@ in
       description = "Layout position of the stream output. Keep it away from the real screens.";
     };
 
+    controllerOnlyClients = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "SHIELD"
+        "*"
+      ];
+      description = ''
+        Moonlight client names (as Sunshine's web UI lists them) that play with
+        a gamepad only. For these, Sunshine's virtual keyboard and mouse are
+        ignored and the stream never takes local focus. "*" matches every client.
+      '';
+    };
+
+    virtualInputDevices = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "libvirtualhid-keyboard"
+        "libvirtualhid-mouse"
+        "libvirtualhid-touchscreen"
+        "libvirtualhid-pen-tablet"
+      ];
+      description = "Hyprland names of Sunshine's virtual input devices; check with `hyprctl devices` while streaming.";
+    };
+
     localOutput = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = hyprCfg.shareOutput;
@@ -199,6 +261,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # An unfocused game must keep reading the remote player's controller.
+    # Covers SDL games; Steam Input already reads pads in the background.
+    home.sessionVariables.SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS = "1";
+    systemd.user.sessionVariables.SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS = "1";
+
     # Otherwise swaync follows focus, which sits on the stream while attached.
     services.swaync.settings = lib.mkIf (cfg.localOutput != null) {
       notification-window-preferred-output = cfg.localOutput;
@@ -237,6 +304,8 @@ in
     };
 
     wayland.windowManager.hyprland.extraConfig = ''
+      hl.env("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")
+
       -- Stream workspace: opens on the stream output while one exists,
       -- otherwise on the focused screen.
       hl.workspace_rule({ workspace = ${ws}, monitor = "${cfg.name}" })
