@@ -21,16 +21,26 @@ ShellRoot {
     readonly property var waylandToplevels: ToplevelManager.toplevels
     readonly property var hyprToplevels: Hyprland.toplevels
 
-    // @name@ placeholders are filled from the Catppuccin palette by switching.nix.
+    // darkman writes "mocha" or "latte" to this file. The colour placeholders
+    // below are filled from the Catppuccin palette by switching.nix.
+    property string flavour: "mocha"
+    FileView {
+        path: "@flavourFile@"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.flavour = text().trim()
+    }
+
     readonly property QtObject theme: QtObject {
-        readonly property color panel: "#d9@base@"
-        readonly property color base: "#@base@"
-        readonly property color mantle: "#@mantle@"
-        readonly property color surface0: "#@surface0@"
-        readonly property color surface1: "#@surface1@"
-        readonly property color mauve: "#@mauve@"
-        readonly property color text: "#@text@"
-        readonly property color subtext0: "#@subtext0@"
+        readonly property bool latte: root.flavour === "latte"
+        readonly property color panel: Qt.rgba(base.r, base.g, base.b, 0.85)
+        readonly property color base: latte ? "#@latte.base@" : "#@mocha.base@"
+        readonly property color mantle: latte ? "#@latte.mantle@" : "#@mocha.mantle@"
+        readonly property color surface0: latte ? "#@latte.surface0@" : "#@mocha.surface0@"
+        readonly property color surface1: latte ? "#@latte.surface1@" : "#@mocha.surface1@"
+        readonly property color mauve: latte ? "#@latte.mauve@" : "#@mocha.mauve@"
+        readonly property color text: latte ? "#@latte.text@" : "#@mocha.text@"
+        readonly property color subtext0: latte ? "#@latte.subtext0@" : "#@mocha.subtext0@"
     }
 
     // data: "addr,workspaceId,workspaceName,class;..." for every window,

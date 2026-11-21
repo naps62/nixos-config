@@ -6,13 +6,39 @@
 #   3-finger swipe           left/right switches workspace, up opens the overview,
 #                            down opens the spread (or closes the overview)
 {
+  config,
+  lib,
   pkgs,
   inputs,
   ...
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  c = (import ../../theme/palette.nix).mocha;
+  palette = import ../../theme/palette.nix;
+  c = palette.mocha;
+
+  flavourFile = "${config.xdg.stateHome}/qs-switcher/flavour";
+
+  overviewColors = c: ''
+    panelColor = "rgba(${c.base}cc)",
+    panelBorderColor = "rgb(${c.mauve})",
+    workspaceActiveBackground = "rgba(${c.surface0}cc)",
+    workspaceInactiveBackground = "rgba(${c.mantle}cc)",
+    workspaceActiveBorder = "rgb(${c.mauve})",
+    workspaceInactiveBorder = "rgb(${c.surface1})",
+  '';
+
+  # The switcher watches flavourFile; the overview is a Hyprland plugin, so its
+  # colours are pushed straight into the running config.
+  switchTo = flavour: ''
+    mkdir -p "$(dirname ${flavourFile})"
+    echo ${flavour} > ${flavourFile}
+    ${inputs.hyprland.packages.${system}.hyprland}/bin/hyprctl eval ${
+      lib.escapeShellArg "hl.config({ plugin = { overview = { ${
+        builtins.replaceStrings [ "\n" ] [ " " ] (overviewColors palette.${flavour})
+      } } } })"
+    } >/dev/null 2>&1 || true
+  '';
 
   qs = "${pkgs.quickshell}/bin/qs";
 in
@@ -28,14 +54,25 @@ in
         "text"
         "subtext0"
       ];
-      themed =
-        file:
-        builtins.replaceStrings (map (n: "@${n}@") names) (map (n: c.${n}) names) (builtins.readFile file);
+      vars = [ "@flavourFile@" ] ++ map (n: "@mocha.${n}@") names ++ map (n: "@latte.${n}@") names;
+      values = [ flavourFile ] ++ map (n: palette.mocha.${n}) names ++ map (n: palette.latte.${n}) names;
     in
     {
-      "quickshell/switcher/shell.qml".text = themed ./switcher/shell.qml;
+      "quickshell/switcher/shell.qml".text = builtins.replaceStrings vars values (
+        builtins.readFile ./switcher/shell.qml
+      );
       "quickshell/switcher/Expose.qml".source = ./switcher/Expose.qml;
     };
+
+  services.darkman = {
+    darkModeScripts.switcher = switchTo "mocha";
+    lightModeScripts.switcher = switchTo "latte";
+  };
+
+  # darkman writes this on start; this covers the first login before it does.
+  home.activation.switcherFlavour = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    [ -e ${flavourFile} ] || { run mkdir -p "$(dirname ${flavourFile})"; run sh -c 'echo mocha > ${flavourFile}'; }
+  '';
 
   systemd.user.services.qs-switcher = {
     Unit = {
@@ -56,13 +93,8 @@ in
       hl.config({
         plugin = {
           overview = {
-            panelColor = "rgba(${c.base}cc)",
-            panelBorderColor = "rgb(${c.mauve})",
+            ${overviewColors c}
             panelBorderWidth = 2,
-            workspaceActiveBackground = "rgba(${c.surface0}cc)",
-            workspaceInactiveBackground = "rgba(${c.mantle}cc)",
-            workspaceActiveBorder = "rgb(${c.mauve})",
-            workspaceInactiveBorder = "rgb(${c.surface1})",
             workspaceBorderSize = 2,
             centerAligned = true,
             -- Swipes go through hl.gesture below, so up and down can differ.
