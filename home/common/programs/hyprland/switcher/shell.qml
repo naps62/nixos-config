@@ -209,7 +209,14 @@ ShellRoot {
 
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: root.commit()
+                                hoverEnabled: true
+                                // Movement only: hover alone would steal the selection
+                                // from whichever card the panel opens under the cursor.
+                                onPositionChanged: root.index = card.index
+                                onClicked: {
+                                    root.index = card.index;
+                                    root.commit();
+                                }
                             }
                         }
                     }
