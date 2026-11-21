@@ -123,10 +123,11 @@
 
   custom.gamingMode.output = "DP-1";
 
-  # Hyprland is the everyday session: Moonlight streams a virtual output
-  # (home/common/programs/gaming/stream-output.nix), so there is no need to
-  # switch sessions. Set false to boot into gaming mode again.
-  custom.gamingMode.bootToDesktop = true;
+  # Boot into Gaming Mode. Under Hyprland on the 5080, some Proton games hang
+  # the GPU (Xid 109 CTX SWITCH TIMEOUT) and gamescope nested inside Hyprland
+  # doesn't help. Set true to boot into Hyprland, which streams a virtual output
+  # (home/common/programs/gaming/stream-output.nix).
+  custom.gamingMode.bootToDesktop = false;
 
   # Requires the home-manager config, which installs sunshine-stream. A failing
   # prep command makes Sunshine refuse the launch.
