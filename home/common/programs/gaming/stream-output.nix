@@ -77,24 +77,26 @@ let
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}
           ;;
 
-        toggle)
-          # Moonlight's Disconnect keeps the app running, so undo never runs and
-          # the game stays on the stream output. This flips it between the
-          # stream output and a real screen, for either direction.
-          on=$(hyprctl workspaces -j | jq -r --arg w "''${ws#name:}" '.[] | select(.name == $w) | .monitor')
-          if [ "$on" = "$out" ]; then
-            target=$(hyprctl monitors -j | jq -r --arg o "$out" '[.[] | select(.name != $o)][0].name')
-          elif has_output; then
+        attach | detach)
+          # Moonlight's Disconnect keeps the app running, so undo does not run
+          # and the output stays: Sunshine would capture DP-1 on resume if it
+          # were gone. Only the workspace follows the client.
+          if [ "$1" = attach ]; then
+            has_output || exit 0
             target=$out
           else
+            target=$(hyprctl monitors -j | jq -r --arg o "$out" '[.[] | select(.name != $o)][0].name')
+          fi
+          if has_workspace; then
+            hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
+          elif [ "$1" = detach ]; then
             exit 0
           fi
-          hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
           hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
           ;;
 
         *)
-          echo "usage: sunshine-stream do|undo|toggle" >&2
+          echo "usage: sunshine-stream do|undo|attach|detach" >&2
           exit 64
           ;;
       esac
@@ -153,6 +155,35 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ sunshine-stream ];
 
+    # Sunshine has hooks for app launch and quit only, not for a client
+    # connecting or disconnecting, so follow its log for those.
+    systemd.user.services.sunshine-stream-watch = {
+      Unit = {
+        Description = "Move the game workspace with Moonlight connections";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "sunshine-stream-watch";
+            runtimeInputs = [ pkgs.systemd ];
+            text = ''
+              journalctl --user -u sunshine.service -f -n 0 -o cat | while read -r line; do
+                case "$line" in
+                  *"CLIENT CONNECTED"*) ${sunshine-stream}/bin/sunshine-stream attach || true ;;
+                  *"CLIENT DISCONNECTED"* | *"Ping Timeout"*) ${sunshine-stream}/bin/sunshine-stream detach || true ;;
+                esac
+              done
+            '';
+          }
+        );
+        Restart = "always";
+        RestartSec = 5;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
     wayland.windowManager.hyprland.extraConfig = ''
       -- Stream workspace: opens on the stream output while one exists,
       -- otherwise on the focused screen.
@@ -170,8 +201,6 @@ in
 
       hl.bind("SUPER + 0", hl.dsp.focus({ workspace = ${ws} }))
       hl.bind("SUPER + SHIFT + 0", hl.dsp.window.move({ workspace = ${ws} }))
-      -- Bring the game back from the stream to this screen, or send it back.
-      hl.bind("SUPER + CTRL + 0", hl.dsp.exec_cmd("${sunshine-stream}/bin/sunshine-stream toggle"))
     '';
   };
 }
