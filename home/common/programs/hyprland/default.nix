@@ -351,7 +351,9 @@ in
         hl.on("hyprland.start", function()
           -- Import the Qt theme var too, so the dbus/systemd-activated
           -- xdg-desktop-portal-hyprland (and its share-picker) inherit it.
-          hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME")
+          -- The session vars overwrite Gaming Mode's after a switch: Steam
+          -- started by Sunshine otherwise believes it runs under gamescope.
+          hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME DESKTOP_SESSION XDG_SESSION_DESKTOP XDG_SESSION_ID XDG_SESSION_PATH")
           hl.exec_cmd("hyprctl setcursor ${cfg.cursorTheme.dark} ${toString cfg.cursorSize}")
           hl.exec_cmd("hyprsunset")
           -- waybar (tray), wpaperd, swaync and the polkit agent are systemd user services
