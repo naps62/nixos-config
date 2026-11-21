@@ -117,8 +117,6 @@ in
 {
   programs.kitty = {
     enable = true;
-    # Fixed theme — nothing toggles kitty with dark/light mode.
-    themeFile = "Catppuccin-Mocha";
     settings = {
       confirm_os_window_close = 0;
       # Kitty saves "maximized" on exit (it sees tiled as maximized) and asks
@@ -198,4 +196,13 @@ in
   };
 
   xdg.configFile."kitty/sessions".source = ./sessions;
+
+  # Kitty picks these up when the OS color scheme changes (darkman flips it),
+  # so no theme is set in kitty.conf.
+  xdg.configFile."kitty/dark-theme.auto.conf".source =
+    "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Mocha.conf";
+  xdg.configFile."kitty/light-theme.auto.conf".source =
+    "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Latte.conf";
+  xdg.configFile."kitty/no-preference-theme.auto.conf".source =
+    "${pkgs.kitty-themes}/share/kitty-themes/themes/Catppuccin-Mocha.conf";
 }
