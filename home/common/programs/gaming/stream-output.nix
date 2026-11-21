@@ -1,0 +1,158 @@
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+# Stream a virtual Hyprland output instead of a physical screen.
+#
+# Games live on one dedicated workspace. When a Moonlight client connects,
+# Sunshine's prep command creates a headless output at the client's resolution
+# and moves that workspace onto it, so the stream shows the game while the
+# physical screens keep the rest of the desktop. When the client leaves, the
+# output is removed and Hyprland moves the workspace back to a real screen.
+#
+# Sunshine side: hosts/common/features/gaming/sunshine.nix passes
+# `output_name=<output>` and runs `sunshine-stream do|undo` as its
+# global_prep_cmd (custom.sunshine.hyprlandArgs).
+let
+  cfg = config.custom.gaming.streamOutput;
+  lockCfg = config.custom.gaming;
+  lockBin = "${config.home.profileDirectory}/bin/sunshine-session-lock";
+
+
+  sunshine-stream = pkgs.writeShellApplication {
+    name = "sunshine-stream";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+      pkgs.jq
+      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
+    ];
+    text = ''
+      export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      # The user manager can hold a stale signature from an earlier Hyprland
+      # (or none, after a gamescope session); use the live instance.
+      if ! hyprctl monitors -j 2>/dev/null | jq -e . >/dev/null 2>&1; then
+        sig=$(find "$XDG_RUNTIME_DIR/hypr" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' 2>/dev/null \
+          | sort -rn | head -1 | cut -d' ' -f2)
+        export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+      fi
+
+      out=${lib.escapeShellArg cfg.name}
+      ws=${lib.escapeShellArg cfg.workspace}
+
+      # Never fatal: a failed prep command makes Sunshine refuse the launch,
+      # while without the output it still streams the first real screen.
+      hl_eval() { hyprctl eval "$1" || true; }
+      has_output() { hyprctl monitors -j | jq -e --arg o "$out" 'any(.[]; .name == $o)' >/dev/null; }
+      has_workspace() { hyprctl workspaces -j | jq -e --arg w "''${ws#name:}" 'any(.[]; .name == $w)' >/dev/null; }
+
+      case "''${1:-}" in
+        do)
+          ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} unlock || true"}
+
+          w="''${SUNSHINE_CLIENT_WIDTH:-${toString cfg.fallbackWidth}}"
+          h="''${SUNSHINE_CLIENT_HEIGHT:-${toString cfg.fallbackHeight}}"
+          fps="''${SUNSHINE_CLIENT_FPS:-60}"
+
+          # Far from the real screens, so the local cursor cannot wander onto it.
+          hl_eval "hl.monitor({ output = \"$out\", mode = \"''${w}x''${h}@''${fps}\", position = \"${cfg.position}\", scale = 1 })"
+          has_output || hyprctl output create headless "$out" || true
+          for _ in $(seq 50); do has_output && break; sleep 0.1; done
+
+          if has_workspace; then
+            hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$out\" }))"
+          fi
+          # Creates the workspace on the new output (workspace rule) if no game
+          # is running yet, and gives it keyboard focus for the remote player.
+          hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+          ;;
+
+        undo)
+          # Removing the output hands its workspaces to a real screen; the game
+          # keeps running there.
+          if has_output; then hyprctl output remove "$out" || true; fi
+          ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}
+          ;;
+
+        *)
+          echo "usage: sunshine-stream do|undo" >&2
+          exit 64
+          ;;
+      esac
+    '';
+  };
+
+  # Lua string literal for the workspace selector.
+  ws = ''"${cfg.workspace}"'';
+in
+{
+  options.custom.gaming.streamOutput = {
+    enable = lib.mkEnableOption ''
+      streaming a dedicated game workspace on a virtual Hyprland output, created
+      per Moonlight connection
+    '';
+
+    name = lib.mkOption {
+      type = lib.types.str;
+      default = "STREAM";
+      description = "Name of the headless output, which Sunshine's output_name must match.";
+    };
+
+    workspace = lib.mkOption {
+      type = lib.types.str;
+      default = "name:game";
+      description = "Workspace games open on, and that moves to the stream output.";
+    };
+
+    position = lib.mkOption {
+      type = lib.types.str;
+      default = "20000x0";
+      description = "Layout position of the stream output. Keep it away from the real screens.";
+    };
+
+    fallbackWidth = lib.mkOption {
+      type = lib.types.int;
+      default = 1920;
+      description = "Width when the client does not report one.";
+    };
+
+    fallbackHeight = lib.mkOption {
+      type = lib.types.int;
+      default = 1080;
+      description = "See fallbackWidth.";
+    };
+
+    command = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "${sunshine-stream}/bin/sunshine-stream";
+      description = "Path to `sunshine-stream do|undo`, for Sunshine's global_prep_cmd.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    home.packages = [ sunshine-stream ];
+
+    wayland.windowManager.hyprland.extraConfig = ''
+      -- Stream workspace: opens on the stream output while one exists,
+      -- otherwise on the focused screen.
+      hl.workspace_rule({ workspace = ${ws}, monitor = "${cfg.name}" })
+
+      -- Steam/Proton titles run under XWayland with WM_CLASS steam_app_<appid>.
+      -- Native games have their own class: find it with `hyprctl clients` and
+      -- add a rule like these.
+      hl.window_rule({ match = { class = "steam_app_.*" }, workspace = ${ws}, fullscreen = true })
+      -- Big Picture shares the `steam` class with the normal client.
+      hl.window_rule({ match = { title = "Steam.Big.Picture.Mode" }, workspace = ${ws}, fullscreen = true })
+      hl.window_rule({ match = { class = "heroic" }, workspace = ${ws}, tile = true })
+      -- Exact app_id, or the window flashes on the active workspace first.
+      hl.window_rule({ match = { class = "com.libretro.RetroArch" }, workspace = "${cfg.workspace} silent", fullscreen = true })
+
+      hl.bind("SUPER + 0", hl.dsp.focus({ workspace = ${ws} }))
+      hl.bind("SUPER + SHIFT + 0", hl.dsp.window.move({ workspace = ${ws} }))
+    '';
+  };
+}

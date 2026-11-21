@@ -48,6 +48,16 @@ in
     '';
   };
 
+  options.custom.gamingMode.bootToDesktop = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = ''
+      Autologin into jovian.steam.desktopSession instead of gaming mode.
+      Gaming mode stays one `steamosctl switch-to-game-mode` away, and its
+      "Switch to Desktop" still works.
+    '';
+  };
+
   options.custom.gamingMode.width = lib.mkOption {
     type = lib.types.int;
     default = 3840;
@@ -65,6 +75,11 @@ in
       enable = true;
       user = "naps62";
     };
+
+    # Jovian's autoStart hard-codes this; autologin and relogin follow it.
+    services.displayManager.defaultSession = lib.mkIf cfg.bootToDesktop (
+      lib.mkForce config.jovian.steam.desktopSession
+    );
 
     # Steam Deck kernel flags, zram, earlyoom and bluetooth tuning.
     jovian.steamos.useSteamOSConfig = false;

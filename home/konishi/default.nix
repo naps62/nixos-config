@@ -54,6 +54,9 @@
     # This box is the Sunshine host: let a connecting Moonlight client unlock
     # the session, and re-lock it when the stream ends.
     sunshineSessionLock = true;
+    # Moonlight streams a virtual output with the game workspace (SUPER+0) on
+    # it, instead of DP-1.
+    streamOutput.enable = true;
   };
 
   # 4K@1x monitors render the Electron AI apps tiny; scale their UI up. Tune to taste.
@@ -89,37 +92,6 @@
       no_blur = true,
       move = "100%-w-20 100%-h-20",
     })
-
-    -- gaming: Steam/Proton titles run under XWayland with WM_CLASS
-    -- steam_app_<appid>. Send them fullscreen to workspace 3 (DP-1) — the same
-    -- streamed workspace as Big Picture below — instead of opening tiled on
-    -- whatever monitor Steam is on.
-    -- Native (non-Proton) games have their own class — grab it with
-    -- `hyprctl clients | grep -iE "class|title"` while the game runs and add a
-    -- matching rule here.
-    hl.window_rule({ match = { class = "steam_app_.*" }, workspace = "3", fullscreen = true })
-
-    -- Steam Big Picture shares the plain `steam` WM_CLASS with the normal
-    -- client, so match its title instead. Without this it opens on whatever
-    -- monitor the cursor is on, not the streamed one. Pin it to ws3 — DP-1's
-    -- normal persistent workspace, which is what the stream captures. `.`
-    -- stands in for the literal spaces to keep the rule string unambiguous.
-    hl.window_rule({ match = { title = "Steam.Big.Picture.Mode" }, workspace = "3", fullscreen = true })
-
-    -- Heroic (GOG/Epic launcher) streamed via Moonlight — `heroic --console`.
-    -- Tile it on ws3 (DP-1, the captured screen) rather than letting it float
-    -- or land on whatever monitor the cursor is on. Games it launches are
-    -- Proton titles → caught by the steam_app_ rules above; native ones need
-    -- their own class added here.
-    hl.window_rule({ match = { class = "heroic" }, workspace = "3", tile = true })
-
-    -- RetroArch streamed via Moonlight (also registered as a Sunshine app).
-    -- Native Wayland app_id is `com.libretro.RetroArch` (set at map time) — the
-    -- exact string is needed so the rule applies on spawn; a loose `retroarch`
-    -- match misses at map and the window flashes onto the active workspace
-    -- first. `silent` sends it to ws3 (DP-1, the captured screen) without
-    -- yanking focus off whatever workspace you're driving from.
-    hl.window_rule({ match = { class = "com.libretro.RetroArch" }, workspace = "3 silent", fullscreen = true })
 
     -- Experiment: was `true`. With a fullscreen game direct-scanning-out,
     -- Sunshine starting a capture forces the compositor off the direct path,

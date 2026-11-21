@@ -34,8 +34,21 @@
 # First run: open https://<host>:47990 to set the web-UI credentials, then pair
 # the Shield (enter the PIN Moonlight shows). Moonlight discovers the host via
 # Sunshine's built-in mDNS.
+let
+  cfg = config.custom.sunshine;
+in
 {
-  services.sunshine = {
+  options.custom.sunshine.hyprlandArgs = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    example = [ "output_name=STREAM" ];
+    description = ''
+      Extra `key=value` settings for Sunshine under Hyprland. They override
+      sunshine.conf, which stays hand-managed through the web UI.
+    '';
+  };
+
+  config.services.sunshine = {
     enable = true;
     package = pkgs.sunshine.override { cudaSupport = true; };
     autoStart = true; # start with the graphical session
@@ -45,19 +58,19 @@
 
   # Let Sunshine find the NVIDIA driver's libcuda.so.1 for NVENC. Merges into
   # the module's own systemd.user.services.sunshine definition.
-  systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+  config.systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
 
   # wlr-screencopy only exists under Hyprland. Plasma and gaming mode capture
   # over KMS, which needs CAP_SYS_ADMIN, via a separate wrapper so the Hyprland
   # path is unchanged. `capture=kms` overrides `capture = wlr` in sunshine.conf.
-  security.wrappers.sunshine-kms = {
+  config.security.wrappers.sunshine-kms = {
     owner = "root";
     group = "root";
     capabilities = "cap_sys_admin+p";
     source = lib.getExe config.services.sunshine.package;
   };
 
-  systemd.user.services.sunshine.serviceConfig.ExecStart = lib.mkForce (
+  config.systemd.user.services.sunshine.serviceConfig.ExecStart = lib.mkForce (
     lib.getExe (
       pkgs.writeShellApplication {
         name = "sunshine-session";
@@ -66,7 +79,7 @@
           # Match the full command line: Hyprland's comm is ".Hyprland-wrapp",
           # so `pgrep -x Hyprland` never matched and wlr was never used.
           if pgrep -u "$(id -u)" -f '/bin/Hyprland( |$)' >/dev/null; then
-            exec ${lib.getExe config.services.sunshine.package} "$@"
+            exec ${lib.getExe config.services.sunshine.package} ${lib.escapeShellArgs cfg.hyprlandArgs} "$@"
           fi
           # Gamescope has no Wayland display for Qt, and Sunshine's tray aborts
           # the whole process when Qt finds none (core dump, then start-limit).
@@ -79,7 +92,7 @@
   # hardware.uinput (pulled in by services.sunshine) makes /dev/uinput
   # root:uinput 0660 and adds nobody to the group, so sunshine's virtual mouse
   # and keyboard die with "Permission denied" and the stream takes no input.
-  users.groups.uinput.members = [ "naps62" ];
+  config.users.groups.uinput.members = [ "naps62" ];
 
   # DualSense/DualShock emulation. Sunshine presents a *real* PS5 HID (touchpad,
   # motion, LEDs, rumble) via /dev/uhid, not plain uinput — a uinput pad can't
@@ -92,8 +105,8 @@
   # the seat (no `seat` tag), so logind never grants the ACL. Use a group grant
   # instead, mirroring Sunshine's upstream uinput rule: group `input`, mode 0660
   # (naps62 is already in `input`). Deterministic, no seat/session dependency.
-  boot.kernelModules = [ "uhid" ];
-  services.udev.extraRules = ''
+  config.boot.kernelModules = [ "uhid" ];
+  config.services.udev.extraRules = ''
     KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input"
   '';
 }

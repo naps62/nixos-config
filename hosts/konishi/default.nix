@@ -106,8 +106,9 @@
   # ErP/deep-S5 disabled if you want wake from full power-off, not just suspend).
   networking.interfaces.enp5s0.wakeOnLan.enable = true;
 
-  # Boot straight into Gaming Mode (gamescope + Steam): SDDM auto-logs naps62 in
-  # to the gamescope session, so Sunshine (a user service that needs a session)
+  # Jovian autologin (custom.gamingMode.bootToDesktop below picks Hyprland over
+  # gaming mode). Originally booted straight into Gaming Mode: SDDM auto-logs
+  # naps62 in to the gamescope session, so Sunshine (a user service that needs a session)
   # is up after a cold boot or Wake-on-LAN and Moonlight lands on Steam. autoStart
   # also lets steamos-manager switch sessions, which "Switch to Desktop" needs;
   # that goes to Hyprland, and logging out of it returns to Gaming Mode. Safe
@@ -119,6 +120,28 @@
   };
 
   custom.gamingMode.output = "DP-1";
+
+  # Hyprland is the everyday session: Moonlight streams a virtual output
+  # (home/common/programs/gaming/stream-output.nix), so there is no need to
+  # switch sessions. Set false to boot into gaming mode again.
+  custom.gamingMode.bootToDesktop = true;
+
+  # Requires the home-manager config, which installs sunshine-stream. A failing
+  # prep command makes Sunshine refuse the launch.
+  custom.sunshine.hyprlandArgs = [
+    "output_name=STREAM"
+    # Replaces the global_prep_cmd in sunshine.conf: sunshine-stream also
+    # runs sunshine-session-lock.
+    (
+      "global_prep_cmd="
+      + builtins.toJSON [
+        {
+          do = "/home/naps62/.nix-profile/bin/sunshine-stream do";
+          undo = "/home/naps62/.nix-profile/bin/sunshine-stream undo";
+        }
+      ]
+    )
+  ];
 
   networking.nameservers = [
     "100.100.100.100"
