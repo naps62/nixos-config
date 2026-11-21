@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 let
@@ -106,7 +105,7 @@ let
       pkgs.walker
       pkgs.wpaperd
       pkgs.jq
-      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
+      pkgs.hyprland
     ];
     text = ''
       output=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')

@@ -13,7 +13,16 @@
   ...
 }:
 let
-  system = pkgs.stdenv.hostPlatform.system;
+  # nixpkgs' hyprspace lags behind; build the pinned flake input against
+  # nixpkgs' Hyprland, since plugins break on any ABI change.
+  hyprspace = pkgs.hyprlandPlugins.hyprspace.overrideAttrs {
+    version =
+      let
+        d = inputs.hyprspace.lastModifiedDate;
+      in
+      "0-unstable-${builtins.substring 0 4 d}-${builtins.substring 4 2 d}-${builtins.substring 6 2 d}";
+    src = inputs.hyprspace;
+  };
   palette = import ../../theme/palette.nix;
   c = palette.mocha;
 
@@ -33,7 +42,7 @@ let
   switchTo = flavour: ''
     mkdir -p "$(dirname ${flavourFile})"
     echo ${flavour} > ${flavourFile}
-    ${inputs.hyprland.packages.${system}.hyprland}/bin/hyprctl eval ${
+    ${pkgs.hyprland}/bin/hyprctl eval ${
       lib.escapeShellArg "hl.config({ plugin = { overview = { ${
         builtins.replaceStrings [ "\n" ] [ " " ] (overviewColors palette.${flavour})
       } } } })"
@@ -88,7 +97,7 @@ in
   };
 
   wayland.windowManager.hyprland = {
-    plugins = [ inputs.hyprspace.packages.${system}.Hyprspace ];
+    plugins = [ hyprspace ];
     extraConfig = ''
       hl.config({
         plugin = {
