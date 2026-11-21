@@ -24,9 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
       # Evaluate each config's toplevel/activation drvPath. This exercises the
-      # full module system and permits import-from-derivation (user.nix fetches
-      # SSH keys via fetchurl+readFile), but does NOT build the toplevels.
-      # `nix flake check --no-build` can't be used: --no-build blocks the IFD.
+      # full module system, but does NOT build the toplevels.
       - name: Evaluate NixOS + home configs
         run: |
           set -euo pipefail

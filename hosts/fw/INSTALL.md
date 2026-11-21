@@ -127,9 +127,8 @@ The repo has no sops or agenix setup, so there is no host key to register.
 Two things are still machine-local:
 
 - The `wg-home` NetworkManager profile (step 3 above).
-- SSH keys. If you add a new public key to GitHub, the `sha256` of the
-  `https://github.com/naps62.keys` fetch in `hosts/common/features/user.nix`
-  changes, and every host fails to build until it is updated.
+- SSH keys. To log in to other hosts with fw's new key, add its public half
+  to `openssh.authorizedKeys.keys` in `hosts/common/features/user.nix`.
 
 ## Placeholders to check
 
