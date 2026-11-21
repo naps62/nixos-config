@@ -48,7 +48,7 @@ _:
         "application/xfdf" = "org.pwmt.zathura.desktop";
 
         # files
-        "inode/directory" = "thunar.desktop";
+        "inode/directory" = "org.gnome.Nautilus.desktop";
 
         # 3d printing
         "model/3mf" = "PrusaSlicer.desktop";

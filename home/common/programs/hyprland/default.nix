@@ -284,6 +284,10 @@ in
         -- the dark color scheme actually applies. Without this var the
         -- qt6ct.conf is never read.
         hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+        -- GTK3 apps only send GtkFileChooserNative through the portal (and so
+        -- get the Nautilus chooser) when this is set; otherwise they draw the
+        -- stock GTK3 dialog. GTK4 apps use the portal regardless.
+        hl.env("GTK_USE_PORTAL", "1")
 
         -- autostart
         hl.on("hyprland.start", function()
@@ -336,7 +340,7 @@ in
           border_size = 0,
         })
 
-        hl.window_rule({ match = { class = "thunar" }, float = true, size = "1800 1200", move = "(cursor_x-(window_w*0.5)) (cursor_y-(window_h*0.5))" })
+        hl.window_rule({ match = { class = [[org\.gnome\.Nautilus]] }, float = true, size = "1800 1200", move = "(cursor_x-(window_w*0.5)) (cursor_y-(window_h*0.5))" })
         -- nixpkgs wraps blueman with --inherit-argv0, so the class is
         -- blueman-manager, not the .blueman-manager-wrapped the old rule expected.
         hl.window_rule({ match = { class = [[.*[Bb]lueman.*]] }, float = true, size = "1200 800", move = "(cursor_x-(window_w*0.5)) (cursor_y-(window_h*0.5))" })

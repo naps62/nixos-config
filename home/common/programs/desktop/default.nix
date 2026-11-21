@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   ...
 }:
@@ -7,6 +6,7 @@
   imports = [
     ./darkman.nix
     ./udiskie.nix
+    ./nautilus.nix
     # mpv is installed by programs.mpv there, not as a bare package here.
     ../mpv.nix
   ];
@@ -15,7 +15,6 @@
     packages = with pkgs; [
       # various
       google-chrome
-      thunar
       imv
       pavucontrol
       zathura
@@ -49,8 +48,6 @@
       name = "Orchis-Dark-Compact";
       package = pkgs.orchis-theme;
     };
-    # Keep applying the gtk3 theme to gtk4 too (new default is null).
-    gtk4.theme = config.gtk.theme;
     iconTheme = {
       name = "Tela black";
       package = pkgs.tela-icon-theme;
