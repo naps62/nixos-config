@@ -47,6 +47,11 @@
       url = "https://github.com/hyprwm/Hyprland";
       submodules = true;
     };
+    # Catppuccin ports for apps we don't hand-theme (fuzzel, mako, yazi, ...).
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";

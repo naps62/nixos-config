@@ -23,7 +23,7 @@
 
   custom.hyprland.cursorSize = 32;
 
-  # Amber, and a different silhouette to Nordzy — this desktop is only ever seen
+  # Amber, and a different silhouette to the Catppuccin cursor — this desktop is only ever seen
   # inside a Moonlight window, so the cursor has to be tellable at a glance from
   # the client's own. Same theme in both modes; darkman would otherwise swap it.
   custom.hyprland.cursorPackage = pkgs.bibata-cursors;

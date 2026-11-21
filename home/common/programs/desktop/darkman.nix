@@ -1,6 +1,20 @@
 { pkgs, config, ... }:
 let
   inherit (config.custom.hyprland) cursorTheme cursorSize;
+  theme = import ./theme.nix { inherit pkgs config; };
+  dconfSet = "${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface";
+
+  # libadwaita follows color-scheme on its own; GTK3, icons, cursor and Qt
+  # need their names swapped explicitly.
+  switchTo = mode: scheme: ''
+    ${dconfSet}/color-scheme "'${scheme}'"
+    ${dconfSet}/gtk-theme "'${theme.gtk.${mode}}'"
+    ${dconfSet}/icon-theme "'${theme.icons.${mode}}'"
+    ${dconfSet}/cursor-theme "'${cursorTheme.${mode}}'"
+    ${pkgs.hyprland}/bin/hyprctl setcursor ${cursorTheme.${mode}} ${toString cursorSize}
+    mkdir -p "$(dirname ${theme.qt.link})"
+    ln -sfn ${theme.qt.${mode}} ${theme.qt.link}
+  '';
 in
 {
   home.packages = with pkgs; [
@@ -9,44 +23,8 @@ in
 
   services.darkman = {
     enable = true;
-    darkModeScripts = {
-      gtk-theme = ''
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/gtk-theme "'Orchis-Dark-Compact'"
-      '';
-      cursor-theme = ''
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/cursor-theme "'${cursorTheme.dark}'"
-
-        # Set environment variables for current session
-        export HYPRCURSOR_THEME="${cursorTheme.dark}"
-        export XCURSOR_THEME="${cursorTheme.dark}"
-
-        # Update Hyprland cursor theme
-        ${pkgs.hyprland}/bin/hyprctl setcursor ${cursorTheme.dark} ${toString cursorSize}
-      '';
-    };
-    lightModeScripts = {
-      gtk-theme = ''
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/color-scheme "'prefer-light'"
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/gtk-theme "'Orchis-Compact'"
-      '';
-      cursor-theme = ''
-        ${pkgs.dconf}/bin/dconf write \
-        /org/gnome/desktop/interface/cursor-theme "'${cursorTheme.light}'"
-
-        # Set environment variables for current session
-        export HYPRCURSOR_THEME="${cursorTheme.light}"
-        export XCURSOR_THEME="${cursorTheme.light}"
-
-        # Update Hyprland cursor theme
-        ${pkgs.hyprland}/bin/hyprctl setcursor ${cursorTheme.light} ${toString cursorSize}
-      '';
-    };
+    darkModeScripts.theme = switchTo "dark" "prefer-dark";
+    lightModeScripts.theme = switchTo "light" "prefer-light";
   };
 
   xdg.configFile."darkman/config.yaml".text = ''

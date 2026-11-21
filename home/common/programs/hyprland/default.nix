@@ -12,6 +12,8 @@ let
 
   osd = "${pkgs.swayosd}/bin/swayosd-client";
 
+  c = (import ../../theme/palette.nix).mocha;
+
   # xdph runs this instead of hyprland-share-picker (screencopy:custom_picker_binary).
   # The contract is just "print [SELECTION] to stdout"; a leading "r" grants a
   # restore token. Printing it immediately means the dialog never renders.
@@ -126,18 +128,18 @@ in
       default = null;
       description = ''
         Package providing cursorTheme.dark/light under share/icons. null uses
-        the nordzy-cursors package built in ./cursor.nix.
+        the Catppuccin Mocha and Latte cursors.
       '';
     };
     cursorTheme = {
       dark = lib.mkOption {
         type = lib.types.str;
-        default = "Nordzy-cursors";
+        default = "catppuccin-mocha-dark-cursors";
         description = "Cursor theme darkman selects in dark mode.";
       };
       light = lib.mkOption {
         type = lib.types.str;
-        default = "Nordzy-white";
+        default = "catppuccin-latte-light-cursors";
         description = "Cursor theme darkman selects in light mode.";
       };
     };
@@ -230,7 +232,7 @@ in
 
         -- look & feel / behaviour
         hl.config({
-          -- Catppuccin Mocha (mauve, blue, surface1), as 0xAARRGGBB
+          -- Catppuccin Mocha, as 0xAARRGGBB
           general = {
             border_size = 2,
             gaps_in = 4,
@@ -240,8 +242,8 @@ in
               border_overlap = true,
             },
             col = {
-              active_border = { colors = { "0xffcba6f7", "0xff89b4fa" }, angle = 45 },
-              inactive_border = "0xcc45475a",
+              active_border = { colors = { "0xff${c.mauve}", "0xff${c.blue}" }, angle = 45 },
+              inactive_border = "0xcc${c.surface1}",
             },
           },
 
@@ -286,8 +288,8 @@ in
               enabled = true,
               range = 16,
               render_power = 3,
-              color = "0x9911111b",
-              color_inactive = "0x5511111b",
+              color = "0x99${c.crust}",
+              color_inactive = "0x55${c.crust}",
             },
           },
         })
@@ -470,8 +472,7 @@ in
 
     services.hyprpaper.enable = false;
 
-    # hyprlock: the lock screen. Clean minimal dark look; tweak colours/clock/
-    # font to taste. hypridle below drives it (idle + before-sleep), and
+    # hyprlock: the lock screen, Catppuccin Mocha over a blurred desktop. hypridle below drives it (idle + before-sleep), and
     # $mod CTRL+L locks manually.
     programs.hyprlock = {
       enable = true;
@@ -482,10 +483,15 @@ in
           ignore_empty_input = true;
         };
 
+        # Blurred, darkened snapshot of the desktop; color shows if capture fails.
         background = [
           {
             monitor = "";
-            color = "rgba(16, 16, 20, 1.0)";
+            path = "screenshot";
+            blur_passes = 3;
+            blur_size = 8;
+            brightness = 0.6;
+            color = "rgb(${c.base})";
           }
         ];
 
@@ -493,7 +499,7 @@ in
           {
             monitor = "";
             text = "$TIME";
-            color = "rgba(230, 230, 240, 1.0)";
+            color = "rgb(${c.text})";
             font_size = 92;
             font_family = "monospace";
             position = "0, 110";
@@ -503,7 +509,7 @@ in
           {
             monitor = "";
             text = ''cmd[update:60000] date +"%A, %d %B"'';
-            color = "rgba(170, 170, 185, 1.0)";
+            color = "rgb(${c.subtext0})";
             font_size = 20;
             font_family = "monospace";
             position = "0, 30";
@@ -520,11 +526,11 @@ in
             dots_size = 0.26;
             dots_spacing = 0.3;
             dots_center = true;
-            outer_color = "rgba(80, 80, 95, 1.0)";
-            inner_color = "rgba(30, 30, 38, 1.0)";
-            font_color = "rgba(220, 220, 230, 1.0)";
-            check_color = "rgba(120, 170, 240, 1.0)";
-            fail_color = "rgba(220, 90, 90, 1.0)";
+            outer_color = "rgb(${c.mauve})";
+            inner_color = "rgb(${c.surface0})";
+            font_color = "rgb(${c.text})";
+            check_color = "rgb(${c.blue})";
+            fail_color = "rgb(${c.red})";
             fail_text = "<i>wrong</i>";
             placeholder_text = "<i>password</i>";
             fade_on_empty = false;

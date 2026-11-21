@@ -19,6 +19,7 @@
     ./yazi
     ./ssh.nix
     ./tmux.nix
+    ../theme
   ];
 
   programs = {

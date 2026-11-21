@@ -102,14 +102,14 @@ in
       }
 
       #tray {
-        background-color: rgba(59, 66, 82, 0.72);
-        border: ${px 1} solid #4c566a;
+        background-color: rgba(49, 50, 68, 0.72);
+        border: ${px 1} solid #45475a;
         border-radius: ${px 14};
         padding: 0 ${px 10};
       }
 
       #tray > .needs-attention {
-        background-color: #bf616a;
+        background-color: #f38ba8;
         border-radius: ${px 8};
       }
     '';
@@ -225,14 +225,15 @@ in
         (dashboard))
     '';
 
+    # Catppuccin Mocha (see home/common/theme/palette.nix).
     scssConfig = ''
-      $bg:     rgba(46, 52, 64, 0.96);
-      $card:   rgba(59, 66, 82, 0.72);
-      $border: #4c566a;
-      $fg:     #eceff4;
-      $muted:  #81a1c1;
-      $accent: #88c0d0;
-      $red:    #bf616a;
+      $bg:     rgba(30, 30, 46, 0.96);
+      $card:   rgba(49, 50, 68, 0.72);
+      $border: #45475a;
+      $fg:     #cdd6f4;
+      $muted:  #a6adc8;
+      $accent: #cba6f7;
+      $red:    #f38ba8;
 
       * {
         all: unset;
@@ -280,7 +281,7 @@ in
         padding: ${px 10} ${px 12};
 
         &:hover {
-          background-color: rgba(136, 192, 208, 0.14);
+          background-color: rgba(203, 166, 247, 0.14);
         }
       }
 
@@ -314,7 +315,7 @@ in
         min-width: ${px 180};
 
         trough {
-          background-color: rgba(76, 86, 106, 0.6);
+          background-color: rgba(88, 91, 112, 0.6);
           border-radius: ${px 8};
           min-height: ${px 8};
 
@@ -326,7 +327,7 @@ in
       }
 
       .action {
-        background-color: rgba(76, 86, 106, 0.45);
+        background-color: rgba(88, 91, 112, 0.45);
         border-radius: ${px 12};
         padding: ${px 12} ${px 18};
         margin-right: ${px 8};
@@ -335,7 +336,7 @@ in
 
         &:hover {
           background-color: $accent;
-          color: #2e3440;
+          color: #1e1e2e;
         }
       }
     '';

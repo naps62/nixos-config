@@ -1,7 +1,23 @@
 {
   pkgs,
+  config,
   ...
 }:
+let
+  theme = import ./theme.nix { inherit pkgs config; };
+  gtkTheme =
+    variant:
+    pkgs.catppuccin-gtk.override {
+      accents = [ "mauve" ];
+      inherit variant;
+    };
+  qtConf = ''
+    [Appearance]
+    style=Fusion
+    custom_palette=true
+    color_scheme_path=${theme.qt.link}
+  '';
+in
 {
   imports = [
     ./darkman.nix
@@ -17,7 +33,6 @@
       google-chrome
       imv
       pavucontrol
-      zathura
       libsForQt5.qt5ct
       kdePackages.qt6ct
       nwg-look
@@ -29,66 +44,37 @@
       networkmanagerapplet
       mtr
       dnsutils
-    ];
 
-    pointerCursor = {
-      # setting the block alone no longer implies generation; must be explicit
-      enable = true;
-      package = pkgs.numix-cursor-theme;
-      name = "Numix-Cursor-Light";
-    };
+      # darkman's day theme; the night one comes in through gtk.theme
+      (gtkTheme "latte")
+      catppuccin-qt5ct
+    ];
   };
 
+  # Themed by catppuccin.zathura (home/common/theme).
+  programs.zathura.enable = true;
+
+  # Mocha is the default; darkman swaps in Latte by day (see ./darkman.nix).
   gtk = {
     enable = true;
     theme = {
-      name = "Orchis-Dark-Compact";
-      package = pkgs.orchis-theme;
+      name = theme.gtk.dark;
+      package = gtkTheme "mocha";
     };
     iconTheme = {
-      name = "Papirus-Dark";
+      name = theme.icons.dark;
       package = pkgs.catppuccin-papirus-folders.override {
         flavor = "mocha";
         accent = "mauve";
       };
     };
-    cursorTheme = {
-      name = "Numix-Cursor-Light";
-      package = pkgs.numix-cursor-theme;
-    };
   };
 
+  # qt5ct/qt6ct read the colour scheme through a symlink that darkman points at
+  # the Mocha or Latte file. QT_QPA_PLATFORMTHEME=qt6ct is set in the Hyprland
+  # env block; Fusion is the style that fully honours a custom palette.
   xdg.configFile = {
-    "zathura/zathurarc".text = ''
-      set default-bg "#2e3440"
-      set default-fg "#eceff4"
-      set statusbar-bg "#3b4252"
-      set statusbar-fg "#eceff4"
-      set inputbar-bg "#3b4252"
-      set inputbar-fg "#eceff4"
-      set highlight-color "#ebcb8b"
-      set highlight-active-color "#88c0d0"
-      set recolor-lightcolor "#2e3440"
-      set recolor-darkcolor "#eceff4"
-    '';
-
-    # qt: dark color scheme shipped by qt5ct/qt6ct themselves. Applied via
-    # QT_QPA_PLATFORMTHEME=qt6ct, set in the Hyprland env block (and imported
-    # into the dbus activation environment so the xdph screen-share picker
-    # inherits it too). custom_palette=true is required for qt5ct/qt6ct to
-    # actually apply the color scheme; Fusion is used because it fully honors a
-    # custom palette (Breeze/native styles partly ignore it).
-    "qt5ct/qt5ct.conf".text = ''
-      [Appearance]
-      style=Fusion
-      custom_palette=true
-      color_scheme_path=${pkgs.libsForQt5.qt5ct}/share/qt5ct/colors/darker.conf
-    '';
-    "qt6ct/qt6ct.conf".text = ''
-      [Appearance]
-      style=Fusion
-      custom_palette=true
-      color_scheme_path=${pkgs.kdePackages.qt6ct}/share/qt6ct/colors/darker.conf
-    '';
+    "qt5ct/qt5ct.conf".text = qtConf;
+    "qt6ct/qt6ct.conf".text = qtConf;
   };
 }

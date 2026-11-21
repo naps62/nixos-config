@@ -1,19 +1,10 @@
 { lib, ... }:
 let
-  # Catppuccin Mocha, mauve accent.
-  mocha = {
-    accent = "#cba6f7";
-    red = "#f38ba8";
-    green = "#a6e3a1";
-    yellow = "#f9e2af";
-    text = "#cdd6f4";
-    overlay0 = "#6c7086";
-    surface1 = "#45475a";
-    surface0 = "#313244";
-    base = "#1e1e2e";
-    mantle = "#181825";
-    crust = "#11111b";
-  };
+  palette = import ../../theme/palette.nix;
+  withHash = lib.mapAttrs (_: v: "#${v}");
+  flavour = p: withHash p // { accent = "#${p.${palette.accent}}"; };
+  mocha = flavour palette.mocha;
+  latte = flavour palette.latte;
 
   # libadwaita 1.6+ reads these variables; the older @define-color names no
   # longer reach its widgets.
@@ -66,12 +57,19 @@ let
   '';
 in
 {
-  # Orchis's gtk-4.0 CSS restyles libadwaita widgets and fights the palette.
+  # The GTK3 theme's gtk-4.0 CSS restyles libadwaita widgets and fights the palette.
   gtk.gtk4.theme = null;
 
+  # darkman flips color-scheme, which libadwaita exposes as prefers-color-scheme.
   gtk.gtk4.extraCss = lib.mkAfter ''
     :root {
     ${vars mocha}
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+    ${vars latte}
+      }
     }
   '';
 }

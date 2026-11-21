@@ -1,4 +1,7 @@
 { pkgs, ... }:
+let
+  c = (import ../../theme/palette.nix).mocha;
+in
 {
   programs.fuzzel = {
     enable = true;
@@ -16,14 +19,6 @@
         radius = 12;
         width = 1;
       };
-      colors = {
-        background = "2e3440f0";
-        text = "eceff4ff";
-        match = "88c0d0ff";
-        selection = "434c5eff";
-        selection-text = "eceff4ff";
-        border = "4c566aff";
-      };
     };
   };
 
@@ -31,9 +26,6 @@
     enable = true;
     settings = {
       font = "FiraCode Nerd Font 11";
-      background-color = "#2e3440f0";
-      text-color = "#eceff4";
-      border-color = "#4c566a";
       border-radius = 12;
       border-size = 1;
       padding = "14";
@@ -55,27 +47,27 @@
       window#osd {
         padding: 12px 20px;
         border-radius: 12px;
-        border: 1px solid #4c566a;
-        background: alpha(#2e3440, 0.94);
+        border: 1px solid #${c.surface1};
+        background: alpha(#${c.base}, 0.94);
       }
 
       window#osd #container { margin: 12px; }
 
       window#osd image,
-      window#osd label { color: #eceff4; }
+      window#osd label { color: #${c.text}; }
 
       window#osd progressbar:disabled { opacity: 0.5; }
 
       window#osd trough {
         min-height: 6px;
         border-radius: 6px;
-        background: #434c5e;
+        background: #${c.surface0};
       }
 
       window#osd progress {
         min-height: 6px;
         border-radius: 6px;
-        background: #88c0d0;
+        background: #${c.mauve};
       }
     '';
   };

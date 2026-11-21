@@ -149,11 +149,9 @@
 
   home = {
     packages = with pkgs; [
-      btop
       inxi
       ripgrep
       pass
-      bat
       procs
       eza
       asdf-vm
