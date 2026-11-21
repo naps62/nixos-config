@@ -328,7 +328,10 @@ in
       control-center-margin-top = 8;
       control-center-margin-bottom = 8;
       control-center-margin-right = 8;
-      fit-to-screen = true;
+      # fit-to-screen stretches the centre to full height and ignores
+      # control-center-positionY; a fixed height lets it sit at the bottom.
+      fit-to-screen = false;
+      control-center-height = scaled 800;
       timeout = 6;
       timeout-low = 4;
       timeout-critical = 0;
@@ -338,12 +341,12 @@ in
       image-visibility = "when-available";
       widgets = [
         "title"
+        "notifications"
         "dnd"
-        "buttons-grid"
+        "mpris"
         "volume"
         "slider#mic"
-        "mpris"
-        "notifications"
+        "buttons-grid"
       ];
       widget-config = {
         title = {
