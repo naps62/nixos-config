@@ -10,7 +10,6 @@
     ../common/profiles/workstation.nix
     ../common/profiles/gaming.nix
     ../common/features/gpu/nvidia.nix
-    ../common/features/display/plasma.nix
     ../common/features/ha-agent.nix
   ];
 

@@ -1,5 +1,5 @@
 { pkgs, site, ... }:
-# Black box recorder for the Hyprland / gamescope / Plasma session switching.
+# Black box recorder for the Hyprland / gamescope session switching.
 # When a switch wedges the box the journal survives, but the live state (which
 # process is spinning, what failed, CPU pressure) does not. This samples every
 # 15s and, on a trigger, writes a snapshot to /var/log/session-watch/. It only

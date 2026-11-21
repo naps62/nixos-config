@@ -6,8 +6,8 @@
   site,
   ...
 }:
-# SteamOS-style gaming mode: the "Steam" session in SDDM, with Plasma
-# (display/plasma.nix) as its desktop mode. Built on Jovian-NixOS's steam
+# SteamOS-style gaming mode: the "Steam" session in SDDM, with Hyprland as its
+# desktop mode. Built on Jovian-NixOS's steam
 # module; NVIDIA is not a Jovian-supported target.
 let
   cfg = config.custom.gamingMode;

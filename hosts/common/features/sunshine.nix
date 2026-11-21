@@ -10,8 +10,8 @@
 # gamepad/mouse, and firewall ports. Two setups, picked with `capture`:
 #
 #   wlr  A Hyprland desktop on real hardware (konishi). Captures over
-#        wlr-screencopy with no CAP_SYS_ADMIN; other sessions (Plasma, Gaming
-#        Mode) fall back to KMS through a separate wrapper. sunshine.conf stays
+#        wlr-screencopy with no CAP_SYS_ADMIN; Gaming Mode falls back to KMS
+#        through a separate wrapper. sunshine.conf stays
 #        hand-managed through the web UI.
 #   kms  A headless VM used as a remote desktop (yolo). Captures the scanout
 #        framebuffer over KMS, software-encodes, and is configured from here.
@@ -159,8 +159,8 @@ in
         # down with it.
         services.sunshine.capSysAdmin = false;
 
-        # wlr-screencopy only exists under Hyprland. Plasma and gaming mode
-        # capture over KMS, which needs CAP_SYS_ADMIN, via a separate wrapper so
+        # wlr-screencopy only exists under Hyprland. Gaming mode captures
+        # over KMS, which needs CAP_SYS_ADMIN, via a separate wrapper so
         # the Hyprland path is unchanged. `capture=kms` overrides
         # `capture = wlr` in sunshine.conf.
         security.wrappers.sunshine-kms = {
