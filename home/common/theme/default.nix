@@ -5,7 +5,7 @@ in
 {
   imports = [ inputs.catppuccin.homeModules.catppuccin ];
 
-  # Ports are opted into one by one: kitty, tmux, eww, swaync, walker,
+  # Ports are opted into one by one: kitty, tmux, swaync, walker,
   # hyprlock and the GTK side are themed by hand from ./palette.nix instead.
   catppuccin = {
     enable = true;

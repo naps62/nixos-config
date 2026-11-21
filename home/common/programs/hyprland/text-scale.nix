@@ -1,5 +1,5 @@
 # Monitors at `scale = 1` give native-Wayland GTK/Qt no scaling, so text is
-# scaled per toolkit. kitty, Electron apps, eww and cursors have their own knobs.
+# scaled per toolkit. kitty, Electron apps and cursors have their own knobs.
 { config, lib, ... }:
 let
   inherit (config.custom.hyprland) textScale;

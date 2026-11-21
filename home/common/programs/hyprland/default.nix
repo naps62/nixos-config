@@ -144,12 +144,6 @@ in
         description = "Cursor theme darkman selects in light mode.";
       };
     };
-    panelScale = lib.mkOption {
-      type = lib.types.float;
-      default = 1.0;
-      example = 1.5;
-      description = "Multiplier for every length in the eww dashboard stylesheet.";
-    };
     verticalOutputs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -173,7 +167,6 @@ in
 
   imports = [
     ./cursor.nix
-    ./eww
     ./kbptr.nix
     ./shell.nix
     ./text-scale.nix
@@ -321,7 +314,7 @@ in
           hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME")
           hl.exec_cmd("hyprctl setcursor ${cfg.cursorTheme.dark} ${toString cfg.cursorSize}")
           hl.exec_cmd("hyprsunset")
-          -- eww, waybar (tray), wpaperd, swaync and the polkit agent are systemd user services
+          -- waybar (tray), wpaperd, swaync and the polkit agent are systemd user services
           -- bound to graphical-session.target; nothing to start here.
           -- kdeconnectd is only DBus-activated; nothing starts it at login,
           -- so clipboard sync stays dead until the indicator runs.
@@ -329,7 +322,6 @@ in
         end)
 
         -- layer rules
-        hl.layer_rule({ match = { namespace = "eww-panel" }, blur = true, xray = true, ignore_alpha = 0.5 })
         hl.layer_rule({ match = { namespace = "walker" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
         hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
         hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
