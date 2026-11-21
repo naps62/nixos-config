@@ -14,7 +14,10 @@
       # Saves VRAM across suspend; needed for a clean resume (Moonlight wake).
       powerManagement.enable = true;
       nvidiaSettings = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
+      # 615 New Feature Branch, trialled since 2026-11-21: on 595 (stable)
+      # some D3D12 Proton games hung the 5080 under Hyprland (Xid 109
+      # CTX SWITCH TIMEOUT). Back to `stable` if 615 misbehaves.
+      package = config.boot.kernelPackages.nvidiaPackages.latest;
     };
   };
 
