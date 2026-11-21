@@ -1,4 +1,10 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   cfg = config.custom.hyprland;
 
@@ -92,16 +98,45 @@ let
     echo "  Horizontal: $HORIZONTAL_DIR"
     echo "  Vertical:   $VERTICAL_DIR"
   '';
+
+  # Pick one of the cached wallpapers for the focused output.
+  wallpaperPick = pkgs.writeShellApplication {
+    name = "wallpaper-pick";
+    runtimeInputs = [
+      pkgs.walker
+      pkgs.wpaperd
+      pkgs.jq
+      inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
+    ];
+    text = ''
+      output=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
+      dir=${horizontalDir}
+      for v in ${lib.escapeShellArgs cfg.verticalOutputs}; do
+        [ "$v" = "$output" ] && dir=${verticalDir}
+      done
+      file=$(find "$dir" -maxdepth 1 -type f -printf '%f\n' | sort |
+        walker --dmenu --placeholder "Wallpaper" --nohints) || exit 0
+      [ -n "$file" ] && wpaperctl set "$dir/$file" "$output"
+    '';
+  };
 in
 {
-  home.file.".local/bin/wallpaper-fetch".source = fetchScript;
+  options.custom.hyprland.wallpaperPickCommand = lib.mkOption {
+    type = lib.types.str;
+    readOnly = true;
+    default = lib.getExe wallpaperPick;
+    description = "Absolute path to `wallpaper-pick`, for the swaync button.";
+  };
 
-  # `any` covers every output not named in custom.hyprland.verticalOutputs,
-  # which get the portrait set instead.
-  services.wpaperd = {
-    enable = true;
-    settings =
-      {
+  config = {
+    home.packages = [ wallpaperPick ];
+    home.file.".local/bin/wallpaper-fetch".source = fetchScript;
+
+    # `any` covers every output not named in custom.hyprland.verticalOutputs,
+    # which get the portrait set instead.
+    services.wpaperd = {
+      enable = true;
+      settings = {
         default = {
           duration = "6h";
           sorting = "random";
@@ -115,5 +150,6 @@ in
           value.path = verticalDir;
         }) cfg.verticalOutputs
       );
+    };
   };
 }

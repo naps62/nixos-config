@@ -247,29 +247,13 @@ let
     '';
 
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
-  bluetoothctl = "${pkgs.bluez}/bin/bluetoothctl";
   swayncClient = "${pkgs.swaynotificationcenter}/bin/swaync-client";
   # Close the centre, then start the app detached so it outlives the click.
   closeAnd = cmd: "${swayncClient} -cp; ${pkgs.util-linux}/bin/setsid --fork ${cmd}";
-  # A soft rfkill block makes `power on` fail, so lift it first. Errors go to
-  # a notification, since swaync discards the command's output.
-  bluetoothToggle = pkgs.writeShellScript "swaync-bluetooth-toggle" ''
-    if [ "$SWAYNC_TOGGLE_STATE" = true ]; then
-      ${pkgs.util-linux}/bin/rfkill unblock bluetooth 2>/dev/null
-      out=$(${bluetoothctl} power on 2>&1)
-    else
-      out=$(${bluetoothctl} power off 2>&1)
-    fi
-    case "$out" in
-      *succeeded*) ;;
-      *) ${pkgs.libnotify}/bin/notify-send -a Bluetooth -u low "Bluetooth" "$out" ;;
-    esac
-  '';
-  bluetoothState = pkgs.writeShellScript "swaync-bluetooth-state" ''
-    if ${bluetoothctl} show | ${pkgs.gnugrep}/bin/grep -q "Powered: yes"; then
-      echo true
-    else
-      echo false
+  # Hibernate needs a swap device big enough for RAM; say so if it fails.
+  hibernate = pkgs.writeShellScript "swaync-hibernate" ''
+    if ! out=$(${pkgs.systemd}/bin/systemctl hibernate 2>&1); then
+      ${pkgs.libnotify}/bin/notify-send -a System "Hibernate failed" "$out"
     fi
   '';
 
@@ -370,7 +354,7 @@ in
           cmd_setter = "${wpctl} set-volume @DEFAULT_AUDIO_SOURCE@ $value%";
         };
         buttons-grid = {
-          buttons-per-row = 5;
+          buttons-per-row = 6;
           actions = [
             {
               label = "󰑐";
@@ -378,13 +362,11 @@ in
             }
             {
               label = "󰸉";
-              command = closeAnd (lib.getExe pkgs.waypaper);
+              command = closeAnd config.custom.hyprland.wallpaperPickCommand;
             }
             {
               label = "󰂯";
-              type = "toggle";
-              command = toString bluetoothToggle;
-              update-command = toString bluetoothState;
+              command = closeAnd "${pkgs.blueman}/bin/blueman-manager";
             }
             {
               label = "󰖩";
@@ -393,6 +375,10 @@ in
             {
               label = "󰌾";
               command = closeAnd "${pkgs.systemd}/bin/loginctl lock-session";
+            }
+            {
+              label = "󰤄";
+              command = closeAnd (toString hibernate);
             }
           ];
         };
