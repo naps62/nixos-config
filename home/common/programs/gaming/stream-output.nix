@@ -103,7 +103,8 @@ in
 
     workspace = lib.mkOption {
       type = lib.types.str;
-      default = "name:game";
+      # Numbered, not named: named workspaces get negative ids and sort before 1.
+      default = "10";
       description = "Workspace games open on, and that moves to the stream output.";
     };
 
