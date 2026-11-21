@@ -5,68 +5,35 @@ let
   horizontalDir = "${config.home.homeDirectory}/.cache/wallpapers/3840x2160";
   verticalDir = "${config.home.homeDirectory}/.cache/wallpapers/2160x3840";
 
-  # Horizontal wallpapers (3840x2160) for HDMI-A-1 and DP-1
-  # Just add any image URL you want here
-  horizontal = [
-    "https://images.hdqwalls.com/download/black-red-square-rectangle-rq-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/metals-shapes-abstract-8k-8c-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/vertical-lines-colorful-abstract-5k-hu-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/cyberpunk-drive-neon-metropolis-if-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/horizon-zero-dawn-abstract-m2-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/pcb-circuit-board-abstract-x3-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/upcoming-stars-6h-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/abstract-colors-glitter-4k-8m-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/rainbow-spectrum-4k-h2-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/time-lapse-photography-tf-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/women-bokeh-rain-7q-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/fire-bokeh-5k-vm-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/train-track-ocean-beach-mountain-photography-5k-mh-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/bullet-train-motion-view-from-inside-ld-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/long-exposure-photo-of-a-highway-gf-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/hohenschwangau-castle-in-germany-5k-tb-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/girl-watching-glowing-metropolis-tg-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/cosmic-storm-over-alien-metropolis-dl-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/win-11-abstract-5k-7o-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/windows-11-5k-zz-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/localhost-lab-where-ideas-take-shape-ij-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/ipad-os18-purple-dark-jf-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/linux-nixos-7q-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/macbook-pro-m2-js-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/0101-dw-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/apple-studio-display-wwdc-qg-3840x2160.jpg"
-    "https://images.hdqwalls.com/download/starfield-i-mac-ie-3840x2160.jpg"
+  # Catppuccin Mocha recolours from github.com/orangci/walls-catppuccin-mocha,
+  # pinned to a commit so the files can't change under us. All 2048px wide or more.
+  base = "https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8";
+
+  horizontal = map (f: "${base}/${f}") [
+    "minimalist-black-hole.png"
+    "soft-rose.jpg"
+    "dark-star.jpg"
+    "dark-waves.jpg"
+    "galaxy-waves.jpg"
+    "horizon-2.jpg"
+    "puffy-stars.jpg"
+    "pink-clouds.jpg"
+    "snowflakes.jpg"
+    "moon-beach.png"
+    "lit-up-sky.png"
+    "waves.png"
+    "misty-boat.jpg"
   ];
 
-  # Vertical wallpapers (2160x3840) for DP-2
-  # Same images in vertical resolution
-  vertical = [
-    "https://images.hdqwalls.com/download/black-red-square-rectangle-rq-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/metals-shapes-abstract-8k-8c-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/vertical-lines-colorful-abstract-5k-hu-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/cyberpunk-drive-neon-metropolis-if-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/horizon-zero-dawn-abstract-m2-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/pcb-circuit-board-abstract-x3-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/upcoming-stars-6h-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/abstract-colors-glitter-4k-8m-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/rainbow-spectrum-4k-h2-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/time-lapse-photography-tf-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/women-bokeh-rain-7q-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/fire-bokeh-5k-vm-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/train-track-ocean-beach-mountain-photography-5k-mh-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/bullet-train-motion-view-from-inside-ld-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/long-exposure-photo-of-a-highway-gf-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/hohenschwangau-castle-in-germany-5k-tb-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/girl-watching-glowing-metropolis-tg-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/cosmic-storm-over-alien-metropolis-dl-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/win-11-abstract-5k-7o-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/windows-11-5k-zz-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/localhost-lab-where-ideas-take-shape-ij-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/ipad-os18-purple-dark-jf-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/linux-nixos-7q-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/macbook-pro-m2-js-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/0101-dw-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/apple-studio-display-wwdc-qg-2160x3840.jpg"
-    "https://images.hdqwalls.com/download/starfield-i-mac-ie-2160x3840.jpg"
+  # Portrait outputs crop the centre of a landscape image, so only the ones
+  # with a centred subject.
+  vertical = map (f: "${base}/${f}") [
+    "minimalist-black-hole.png"
+    "soft-rose.jpg"
+    "dark-star.jpg"
+    "galaxy-waves.jpg"
+    "puffy-stars.jpg"
+    "misty-boat.jpg"
   ];
 
   # Wallpaper fetch script - downloads wallpapers to cache
@@ -94,6 +61,22 @@ let
         }
       fi
     }
+
+    # Drop anything no longer listed, so wpaperd stops picking it.
+    prune() {
+      local dir="$1"
+      shift
+      local keep=" $(for u in "$@"; do printf '%s ' "$(basename "$u")"; done)"
+      for f in "$dir"/*; do
+        [ -e "$f" ] || continue
+        case "$keep" in
+          *" $(basename "$f") "*) ;;
+          *) echo "Removing $(basename "$f")" >&2; rm -f "$f" ;;
+        esac
+      done
+    }
+    prune "$HORIZONTAL_DIR" "''${HORIZONTAL[@]}"
+    prune "$VERTICAL_DIR" "''${VERTICAL[@]}"
 
     echo "Fetching horizontal wallpapers..."
     for url in "''${HORIZONTAL[@]}"; do
