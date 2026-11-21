@@ -98,13 +98,11 @@
       move = "100%-w-20 100%-h-20",
     })
 
-    -- Experiment: was `true`. With a fullscreen game direct-scanning-out,
-    -- Sunshine starting a capture forces the compositor off the direct path,
-    -- and that surface/context churn is a suspected trigger for Chromium's
-    -- `EGL_CONTEXT_LOST` crash (Big Picture drops to software rendering mid-
-    -- stream). Disabled to test whether the crashes stop. If it makes no
-    -- difference, flip back to `true` for the local fullscreen latency win.
-    hl.config({ render = { direct_scanout = false } })
+    -- Back on since 2026-11-21. It was off to test whether leaving direct
+    -- scanout when Sunshine starts a capture crashes Big Picture's GPU
+    -- process (EGL_CONTEXT_LOST); that crash also happened with it off. If
+    -- it returns at stream start, set this to false again.
+    hl.config({ render = { direct_scanout = true } })
   '';
 
   programs.kitty.settings.font_size = 16;
