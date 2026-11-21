@@ -114,7 +114,7 @@ in
       default = null;
       description = ''
         Pixels left free at each end of the top screen edge. The rest is a hot
-        edge that toggles the overview after a 300ms rest. null disables it.
+        edge that toggles the overview after a 200ms rest. null disables it.
       '';
     };
     yaziSize = lib.mkOption {

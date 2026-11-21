@@ -258,7 +258,7 @@ let
     fi
   '';
 
-  # Hot corner: rest the pointer in the bottom-right corner for 300ms to
+  # Hot corner: rest the pointer in the bottom-right corner for 200ms to
   # toggle the notification centre. waygaps maps a 6px layer surface there.
   # The patch fixes two waygaps bugs that Hyprland 0.57 turns into protocol
   # errors: a shm pool sized 4x its memfd, and destroying a buffer twice.
@@ -272,7 +272,7 @@ let
     case "$1" in
       enter)
         shift 2
-        ${pkgs.coreutils}/bin/sleep 0.3 &
+        ${pkgs.coreutils}/bin/sleep 0.2 &
         echo $! > "$pidfile"
         wait $! && exec "$@"
         ;;
