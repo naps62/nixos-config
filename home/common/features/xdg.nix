@@ -1,5 +1,7 @@
 _:
 {
+  home.sessionVariables.BROWSER = "google-chrome-stable";
+
   xdg = {
     userDirs = {
       enable = true;
@@ -20,11 +22,12 @@ _:
       enable = true;
       defaultApplications = {
         # web
-        "text/html" = "zen-beta.desktop";
-        "x-scheme-handler/http" = "zen-beta.desktop";
-        "x-scheme-handler/https" = "zen-beta.desktop";
-        "x-scheme-handler/avbout" = "zen-beta.desktop";
-        "x-scheme-handler/unknown" = "zen-beta.desktop";
+        "text/html" = "google-chrome.desktop";
+        "application/xhtml+xml" = "google-chrome.desktop";
+        "x-scheme-handler/http" = "google-chrome.desktop";
+        "x-scheme-handler/https" = "google-chrome.desktop";
+        "x-scheme-handler/about" = "google-chrome.desktop";
+        "x-scheme-handler/unknown" = "google-chrome.desktop";
 
         # slicer (Prusa account login redirect)
         "x-scheme-handler/prusaslicer" = "pt.naps.NapsSlicer.desktop";
