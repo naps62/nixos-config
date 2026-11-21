@@ -1,5 +1,8 @@
 dir="$HOME/downloads/screenshots"
 
+# Catppuccin Mocha: dim the screen, clear selection, mauve border.
+slurp_style=(-b '#11111b99' -s '#00000000' -c '#cba6f7ff' -B '#cba6f733' -w 3 -F 'FiraCode Nerd Font')
+
 menu() { fuzzel --dmenu --prompt "$1 " --lines "$2"; }
 
 mode=$(printf 'Region\nScreen\nWindow\n' | menu "Screenshot:" 3) || exit 0
@@ -12,13 +15,13 @@ case "$delay" in '' | *[!0-9]*) exit 1 ;; esac
 
 # The area is picked before the delay, so menus can be opened during it.
 case "$mode" in
-  Region) geom=$(slurp -d) || exit 0 ;;
+  Region) geom=$(slurp "${slurp_style[@]}" -d) || exit 0 ;;
   Window)
     # Boxes of the windows on every visible workspace, for slurp to snap to.
     ws=$(hyprctl -j monitors | jq -c 'map(.activeWorkspace.id)')
     boxes=$(hyprctl -j clients | jq -r --argjson ws "$ws" \
       '.[] | select(.workspace.id as $w | $ws | index($w)) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
-    geom=$(printf '%s\n' "$boxes" | slurp -r) || exit 0
+    geom=$(printf '%s\n' "$boxes" | slurp "${slurp_style[@]}" -r) || exit 0
     ;;
   Screen)
     geom=$(hyprctl -j monitors | jq -r '.[] | select(.focused) |
