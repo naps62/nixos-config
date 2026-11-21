@@ -52,7 +52,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "claude-desktop";
-  version = "5.11492.5";
+  version = "6.28899.2";
 
   # Official Anthropic Linux build, pulled straight from their apt pool.
   # To bump: find the newest entry in
@@ -60,7 +60,7 @@ stdenv.mkDerivation (finalAttrs: {
   # then update version + hash (nix hash convert --to sri the listed SHA256).
   src = fetchurl {
     url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-uWIIsgfkULdA99vjBPYHf+2A5/PTfd1UWZHE6CAVZM8=";
+    hash = "sha256-t8vMR6jDfP5AnrFGiFsBlv/Nmx8pvhZC63iolNie9rE=";
   };
 
   nativeBuildInputs = [
