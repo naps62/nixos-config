@@ -27,5 +27,6 @@
     konsole
     krdp
     okular
+    spectacle
   ];
 }
