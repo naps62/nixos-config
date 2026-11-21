@@ -56,7 +56,7 @@ let
   screenshot = pkgs.writeShellApplication {
     name = "screenshot";
     runtimeInputs = with pkgs; [
-      fuzzel
+      walker
       gawk
       slurp
       grim
@@ -329,7 +329,7 @@ in
 
         -- layer rules
         hl.layer_rule({ match = { namespace = "eww-panel" }, blur = true, xray = true, ignore_alpha = 0.5 })
-        hl.layer_rule({ match = { namespace = "launcher" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
+        hl.layer_rule({ match = { namespace = "walker" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
         hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
         hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
 
@@ -403,7 +403,7 @@ in
         -- lock (routes through logind -> hypridle lock_cmd -> hyprlock)
         hl.bind(mod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
-        hl.bind(mod .. " + space", hl.dsp.exec_cmd("fuzzel"))
+        hl.bind(mod .. " + space", hl.dsp.exec_cmd("${pkgs.walker}/bin/walker"))
 
         -- printscreen: menu for region / screen / window, then delay
         hl.bind("Print", hl.dsp.exec_cmd("screenshot"))

@@ -5,45 +5,155 @@ let
   px = n: "${toString (scaled n)}px";
 in
 {
-  programs.fuzzel = {
+  # Launcher (SUPER+space) and the dmenu for the screenshot picker. Walker is
+  # the UI; elephant is the backend that indexes apps, clipboard, files, etc.
+  # Prefixes: = calc, : clipboard, / files, $ windows, . symbols, @ web.
+  services.elephant.enable = true;
+  services.walker = {
     enable = true;
+    systemd.enable = true;
     settings = {
-      main = {
-        terminal = "${pkgs.kitty}/bin/kitty";
-        layer = "overlay";
-        font = "FiraCode Nerd Font:size=${toString (scaled 12)}";
-        icon-theme = "Papirus-Dark";
-        prompt = "'󰍉  '";
-        placeholder = "Search";
-        lines = 10;
-        width = 42;
-        horizontal-pad = 20;
-        vertical-pad = 16;
-        inner-pad = 12;
-        line-height = scaled 26;
-        # dmenu pickers (screenshot) shrink to their entries.
-        minimal-lines = true;
+      close_when_open = true;
+      click_to_close = true;
+      selection_wrap = true;
+      hide_quick_activation = true;
+      placeholders.default = {
+        input = "Search";
+        list = "No results";
       };
-      # Themed by hand rather than catppuccin.fuzzel: its include sits in [main],
-      # which sorts after [colors] and would override it. Shape matches the
-      # Hyprland windows.
-      colors = {
-        background = "${c.base}e6";
-        text = "${c.text}ff";
-        prompt = "${c.mauve}ff";
-        placeholder = "${c.overlay1}ff";
-        input = "${c.text}ff";
-        match = "${c.mauve}ff";
-        selection = "${c.surface0}ff";
-        selection-text = "${c.text}ff";
-        selection-match = "${c.mauve}ff";
-        counter = "${c.overlay1}ff";
-        border = "${c.mauve}ff";
+      providers = {
+        default = [
+          "desktopapplications"
+          "calc"
+          "websearch"
+        ];
+        empty = [ "desktopapplications" ];
+        max_results = 50;
       };
-      border = {
-        radius = 10;
-        width = 2;
-      };
+    };
+    # Catppuccin Mocha, shaped like the Hyprland windows: 2px mauve border,
+    # 10px corners, translucent so Hyprland's blur shows through.
+    theme = {
+      name = "catppuccin";
+      style = ''
+        @define-color base #${c.base};
+        @define-color mantle #${c.mantle};
+        @define-color surface0 #${c.surface0};
+        @define-color surface1 #${c.surface1};
+        @define-color overlay1 #${c.overlay1};
+        @define-color text #${c.text};
+        @define-color subtext0 #${c.subtext0};
+        @define-color mauve #${c.mauve};
+        @define-color red #${c.red};
+
+        * {
+          all: unset;
+          font-family: "FiraCode Nerd Font";
+          font-size: ${px 14};
+        }
+
+        scrollbar {
+          opacity: 0;
+        }
+
+        .normal-icons {
+          -gtk-icon-size: ${px 18};
+        }
+        .large-icons {
+          -gtk-icon-size: ${px 32};
+        }
+
+        .box-wrapper {
+          background: alpha(@base, 0.9);
+          border: 2px solid @mauve;
+          border-radius: 10px;
+          padding: ${px 16};
+          box-shadow: 0 12px 32px alpha(#${c.crust}, 0.6);
+        }
+
+        .input {
+          background: @mantle;
+          color: @text;
+          caret-color: @mauve;
+          border-radius: 8px;
+          padding: ${px 10} ${px 14};
+          margin-bottom: ${px 10};
+        }
+        .input placeholder {
+          color: @overlay1;
+        }
+        .input selection {
+          background: @surface1;
+        }
+
+        .list {
+          color: @text;
+        }
+        .item-box {
+          border-radius: 8px;
+          padding: ${px 8} ${px 12};
+        }
+        .item-box > * {
+          margin-right: ${px 4};
+        }
+        child:selected .item-box,
+        row:selected .item-box {
+          background: @surface0;
+          box-shadow: inset 3px 0 0 @mauve;
+        }
+        .item-subtext {
+          font-size: ${px 12};
+          color: @subtext0;
+        }
+        .item-image-text {
+          font-size: ${px 28};
+        }
+
+        .placeholder,
+        .elephant-hint,
+        .preview-box {
+          color: @subtext0;
+        }
+        .preview {
+          border: 1px solid @surface1;
+          border-radius: 8px;
+          color: @text;
+        }
+
+        .calc .item-text {
+          font-size: ${px 22};
+          color: @mauve;
+        }
+
+        .keybinds {
+          padding-top: ${px 10};
+          border-top: 1px solid @surface0;
+          font-size: ${px 12};
+          color: @subtext0;
+        }
+        .keybind-bind {
+          opacity: 0.5;
+        }
+        .keybind-label {
+          padding: 1px 4px;
+          border-radius: 4px;
+          border: 1px solid @surface1;
+        }
+
+        popover {
+          background: @mantle;
+          border: 1px solid @surface1;
+          border-radius: 10px;
+          padding: ${px 8};
+        }
+
+        .error {
+          padding: ${px 10};
+          border-radius: 8px;
+          background: @red;
+          color: #${c.crust};
+        }
+      '';
     };
   };
 
