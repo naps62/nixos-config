@@ -1,6 +1,6 @@
 # macOS-style window and workspace switching:
-#   ALT+Tab / ALT+SHIFT+Tab  hyprshell, recent windows on this monitor
-#   ALT+grave                hyprshell, recent windows of the focused app
+#   ALT+Tab / ALT+SHIFT+Tab  Quickshell switcher, recent windows with live thumbnails
+#   ALT+grave                same, only the focused app's windows
 #   SUPER+Tab                Hyprspace overview (Mission Control)
 #   3-finger swipe           left/right switches workspace, up/down toggles overview
 {
@@ -12,47 +12,36 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   c = (import ../../theme/palette.nix).mocha;
 
-  switcher = {
-    key = "Tab";
-    modifier = "alt";
-    filter_by = [ "current_monitor" ];
-    switch_workspaces = false;
-    kill_key = "q";
-    exclude_workspaces = "special:.*";
-  };
+  qs = "${pkgs.quickshell}/bin/qs";
 in
 {
-  services.hyprshell = {
-    enable = true;
-    package = inputs.hyprshell.packages.${system}.hyprshell;
-    systemd.enable = true;
-    # The overview and launcher stay off: Hyprspace and Walker own those.
-    settings = {
-      version = 4;
-      windows = {
-        scale = 7.5;
-        items_per_row = 6;
-        switch = switcher;
-        switch_2 = switcher // {
-          key = "grave";
-          filter_by = [ "same_class" ];
-        };
-      };
+  xdg.configFile."quickshell/switcher/shell.qml".text =
+    let
+      names = [
+        "base"
+        "mantle"
+        "surface0"
+        "surface1"
+        "mauve"
+        "text"
+        "subtext0"
+      ];
+    in
+    builtins.replaceStrings (map (n: "@${n}@") names) (map (n: c.${n}) names) (
+      builtins.readFile ./switcher/shell.qml
+    );
+
+  systemd.user.services.qs-switcher = {
+    Unit = {
+      Description = "Alt+Tab window switcher (Quickshell)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
     };
-    style = ''
-      :root {
-        --border-color: #${c.surface1};
-        --border-color-active: #${c.mauve};
-        --bg-color: alpha(#${c.base}, 0.80);
-        --bg-color-hover: #${c.surface0};
-        --border-radius: 10px;
-        --border-size: 2px;
-        --border-style: solid;
-        --text-color: #${c.text};
-        --window-padding: 3px;
-        --bg-window-color: alpha(#${c.mantle}, 0.90);
-      }
-    '';
+    Service = {
+      ExecStart = "${qs} -c switcher";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   wayland.windowManager.hyprland = {
@@ -85,7 +74,19 @@ in
 
       hl.bind("SUPER + TAB", function() hl.plugin.overview.toggle() end)
 
-      hl.layer_rule({ match = { namespace = "hyprshell_switch" }, blur = true, ignore_alpha = 0.5 })
+      local function switcher(fn)
+        return function()
+          hl.exec_cmd("${qs} -c switcher ipc call switcher " .. fn .. " " .. hl.get_active_monitor().name)
+        end
+      end
+      hl.bind("ALT + TAB", switcher("next"))
+      hl.bind("ALT + SHIFT + TAB", switcher("prev"))
+      hl.bind("ALT + grave", switcher("nextApp"))
+      hl.bind("ALT + SHIFT + grave", switcher("prevApp"))
+      -- Releasing Alt picks the highlighted window.
+      hl.bind("ALT + ALT_L", hl.dsp.exec_cmd("${qs} -c switcher ipc call switcher commit"), { release = true, transparent = true, ignore_mods = true })
+
+      hl.layer_rule({ match = { namespace = "qs-switcher" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
     '';
   };
 }
