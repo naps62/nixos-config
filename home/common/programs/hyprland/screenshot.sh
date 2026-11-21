@@ -1,10 +1,16 @@
-# Region and window are picked before the delay, so menus can be opened during it.
 dir="$HOME/downloads/screenshots"
 
 menu() { fuzzel --dmenu --prompt "$1 " --lines "$2"; }
 
 mode=$(printf 'Region\nScreen\nWindow\n' | menu "Screenshot:" 3) || exit 0
 
+# Typing any other number of seconds works too.
+delay=$(printf 'Now\n3s\n5s\n10s\n' | menu "Delay:" 4) || exit 0
+delay=${delay%s}
+[ "$delay" = Now ] && delay=0
+case "$delay" in '' | *[!0-9]*) exit 1 ;; esac
+
+# The area is picked before the delay, so menus can be opened during it.
 case "$mode" in
   Region) geom=$(slurp -d) || exit 0 ;;
   Window)
@@ -20,12 +26,6 @@ case "$mode" in
     ;;
   *) exit 0 ;;
 esac
-
-# Typing any other number of seconds works too.
-delay=$(printf 'Now\n3s\n5s\n10s\n' | menu "Delay:" 4) || exit 0
-delay=${delay%s}
-[ "$delay" = Now ] && delay=0
-case "$delay" in '' | *[!0-9]*) exit 1 ;; esac
 
 if [ "$delay" -gt 0 ]; then
   notify-send -t $((delay * 1000)) -a screenshot "Screenshot in ${delay}s"
