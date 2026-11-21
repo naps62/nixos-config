@@ -59,7 +59,7 @@
   # Uses Intel's hardware ISP via the official hardware.ipu6 module: the
   # proprietary HAL (ipu6-camera-bins/-hal + icamerasrc) feeds v4l2-relayd,
   # which exposes a normal /dev/video50 ("Intel MIPI Camera") that works in
-  # every app (Chrome, Zen, mpv, OBS, ...). The module also hides the 32 raw
+  # every app (Chrome, mpv, OBS, ...). The module also hides the 32 raw
   # IPU6 nodes from WirePlumber/udev, which is what unbreaks Chrome.
   #
   # The relay is on-demand (v4l2-relayd opens the sensor only when an app opens

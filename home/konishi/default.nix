@@ -10,7 +10,6 @@
     ../common/programs/dev-workstation.nix
     ../common/programs/ai-gui.nix
     ../common/programs/claude-rc
-    ../common/programs/zen-browser.nix
     ../common/programs/hyprland
     ../common/programs/kitty
     ../common/programs/gpg.nix
@@ -28,12 +27,6 @@
     # Was GDM_BACKEND, which nothing reads (SDDM is the DM here).
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-
-    # Firefox/Zen decode video in a separate RDD process whose sandbox denies
-    # /dev/nvidia*, so nvidia-vaapi-driver never initialises there and playback
-    # silently drops to software. Costs one sandbox layer; no narrower switch
-    # exists. Check with `nvidia-smi --query-gpu=utilization.decoder`.
-    MOZ_DISABLE_RDD_SANDBOX = "1";
   };
 
   # Plain `nvdec` keeps frames in GPU memory and breaks some filters.

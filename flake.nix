@@ -36,10 +36,6 @@
       url = "github:ndom91/rose-pine-hyprcursor";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # hyprland pins its own nixpkgs to match its cachix cache — do not follow,
     # or it compiles from source.
     hyprland = {
