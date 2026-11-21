@@ -49,7 +49,7 @@
       url = "github:KZDKM/Hyprspace";
       inputs.hyprland.follows = "hyprland";
     };
-    # Catppuccin ports for apps we don't hand-theme (fuzzel, mako, yazi, ...).
+    # Catppuccin ports for apps we don't hand-theme (fuzzel, mako, ...).
     catppuccin = {
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";

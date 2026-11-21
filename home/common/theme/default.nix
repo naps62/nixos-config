@@ -15,7 +15,6 @@ in
 
     bat.enable = true;
     btop.enable = true;
-    yazi.enable = true;
     zathura.enable = true;
   };
 

@@ -16,7 +16,6 @@
     ./dev.nix
     ./cpp.nix
     ./claude
-    ./yazi
     ./ssh.nix
     ./tmux.nix
     ../theme

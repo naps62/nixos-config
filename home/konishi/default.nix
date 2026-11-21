@@ -38,7 +38,6 @@
   custom.blender.cuda = false;
 
   custom.hyprland = {
-    yaziSize = "2400 1800";
     # 600px hot edge centred on the 3840px-wide DP-1.
     overviewEdgeMargin = 1620;
     cursorSize = 42;

@@ -121,11 +121,6 @@ in
         edge that toggles the overview after a 200ms rest. null disables it.
       '';
     };
-    yaziSize = lib.mkOption {
-      type = lib.types.str;
-      default = "1400 1400";
-      description = "Size of the yazi special workspace window";
-    };
     gdkScale = lib.mkOption {
       type = lib.types.ints.positive;
       default = 2;
@@ -374,11 +369,9 @@ in
         hl.workspace_rule({ workspace = "w[tg1]", gaps_out = 0, gaps_in = 0 })
         hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
         hl.workspace_rule({ workspace = "special:terminal", persistent = false })
-        hl.workspace_rule({ workspace = "special:yazi", persistent = false })
 
         local special_launchers = {
           ["special:terminal"] = "[float; size 1400 1000; center 1] kitty",
-          ["special:yazi"] = "[float; size ${cfg.yaziSize}; center 1] kitty --session sessions/yazi",
         }
         hl.on("workspace.created", function(ws)
           local cmd = special_launchers[ws.name]
@@ -425,7 +418,6 @@ in
         hl.window_rule({ match = { float = false, workspace = "f[1]" }, border_size = 0, rounding = 0 })
 
         hl.window_rule({ match = { workspace = "special:terminal" }, center = true })
-        hl.window_rule({ match = { workspace = "special:yazi" }, center = true })
 
         -- keybinds
         hl.bind(mod .. " + N", hl.dsp.exec_cmd("${pkgs.swaynotificationcenter}/bin/swaync-client -t -sw"))
@@ -471,10 +463,6 @@ in
         -- special workspaces (toggle + recenter in one handler)
         hl.bind(mod .. " + X", function()
           hl.dispatch(hl.dsp.workspace.toggle_special("terminal"))
-          hl.dispatch(hl.dsp.window.center())
-        end)
-        hl.bind(mod .. " + E", function()
-          hl.dispatch(hl.dsp.workspace.toggle_special("yazi"))
           hl.dispatch(hl.dsp.window.center())
         end)
 

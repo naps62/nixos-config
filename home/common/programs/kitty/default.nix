@@ -198,8 +198,6 @@ in
     '';
   };
 
-  xdg.configFile."kitty/sessions".source = ./sessions;
-
   # Kitty picks these up when the OS color scheme changes (darkman flips it),
   # so no theme is set in kitty.conf.
   xdg.configFile."kitty/dark-theme.auto.conf".source =
