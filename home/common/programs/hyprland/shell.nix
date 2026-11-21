@@ -7,7 +7,7 @@
         terminal = "${pkgs.kitty}/bin/kitty";
         layer = "overlay";
         font = "FiraCode Nerd Font:size=12";
-        icon-theme = "Tela black";
+        icon-theme = "Papirus-Dark";
         lines = 12;
         width = 40;
         inner-pad = 8;

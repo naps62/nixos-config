@@ -29,9 +29,6 @@
       networkmanagerapplet
       mtr
       dnsutils
-
-      # themes
-      tela-icon-theme
     ];
 
     pointerCursor = {
@@ -49,8 +46,11 @@
       package = pkgs.orchis-theme;
     };
     iconTheme = {
-      name = "Tela black";
-      package = pkgs.tela-icon-theme;
+      name = "Papirus-Dark";
+      package = pkgs.catppuccin-papirus-folders.override {
+        flavor = "mocha";
+        accent = "mauve";
+      };
     };
     cursorTheme = {
       name = "Numix-Cursor-Light";

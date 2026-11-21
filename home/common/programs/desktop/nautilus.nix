@@ -1,7 +1,6 @@
 { lib, ... }:
 let
-  # Catppuccin palettes (https://catppuccin.com/palette). Mocha for dark,
-  # Latte for light, both with the mauve accent.
+  # Catppuccin Mocha, mauve accent.
   mocha = {
     accent = "#cba6f7";
     red = "#f38ba8";
@@ -15,23 +14,9 @@ let
     mantle = "#181825";
     crust = "#11111b";
   };
-  latte = {
-    accent = "#8839ef";
-    red = "#d20f39";
-    green = "#40a02b";
-    yellow = "#df8e1d";
-    text = "#4c4f69";
-    overlay0 = "#9ca0b0";
-    surface1 = "#bcc0cc";
-    surface0 = "#ccd0da";
-    base = "#eff1f5";
-    mantle = "#e6e9ef";
-    crust = "#dce0e8";
-  };
 
-  # libadwaita (1.6+) reads its palette from these CSS variables, so this
-  # recolors every libadwaita app: Nautilus, and the portal file chooser that
-  # Nautilus draws.
+  # libadwaita 1.6+ reads these variables; the older @define-color names no
+  # longer reach its widgets.
   vars = c: ''
     --accent-bg-color: ${c.accent};
     --accent-fg-color: ${c.crust};
@@ -81,21 +66,12 @@ let
   '';
 in
 {
-  # GTK4 drops the Orchis import: Orchis restyles libadwaita widgets and would
-  # fight the palette below. GTK3 apps keep Orchis (gtk.theme).
+  # Orchis's gtk-4.0 CSS restyles libadwaita widgets and fights the palette.
   gtk.gtk4.theme = null;
 
-  # The light block follows darkman, which flips the color-scheme gsetting that
-  # libadwaita exposes to CSS as prefers-color-scheme.
   gtk.gtk4.extraCss = lib.mkAfter ''
     :root {
     ${vars mocha}
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-    ${vars latte}
-      }
     }
   '';
 }
