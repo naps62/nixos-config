@@ -47,7 +47,7 @@ in
     };
   };
 
-  # Notifications and the notification centre (SUPER+SHIFT+N). Catppuccin's
+  # Notifications and the notification centre (SUPER+N). Catppuccin's
   # Mocha stylesheet is imported, then reshaped to match the Hyprland windows:
   # 2px mauve border, 10px corners, translucent so Hyprland's blur shows.
   services.swaync = {

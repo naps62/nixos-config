@@ -393,8 +393,7 @@ in
         hl.window_rule({ match = { workspace = "special:yazi" }, center = true })
 
         -- keybinds
-        hl.bind(mod .. " + N", hl.dsp.exec_cmd("eww-panel"))
-        hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
+        hl.bind(mod .. " + N", hl.dsp.exec_cmd("${pkgs.swaynotificationcenter}/bin/swaync-client -t -sw"))
         hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty"))
         hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
         hl.bind(mod .. " + Q", hl.dsp.window.close())
