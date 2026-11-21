@@ -19,7 +19,7 @@ import time
 SIZE = int(sys.argv[1])
 DWELL = int(sys.argv[2]) / 1000
 COMMAND = sys.argv[3:]
-POLL = 0.05
+POLL = 0.1
 MONITOR_REFRESH = 5
 
 
