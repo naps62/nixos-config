@@ -47,6 +47,16 @@ let
       # while without the output it still streams the first real screen.
       hl_eval() { hyprctl eval "$1" || true; }
       has_output() { hyprctl monitors -j | jq -e --arg o "$out" 'any(.[]; .name == $o)' >/dev/null; }
+      # One cursor is shared by local and Moonlight input, and the stream
+      # output sits apart from the real screens, so moving the mouse cannot
+      # cross between them: warp it over with the workspace.
+      warp_to() {
+        local xy
+        xy=$(hyprctl monitors -j | jq -r --arg o "$1" \
+          '.[] | select(.name == $o) | "\(.x + (.width / .scale / 2 | floor)) \(.y + (.height / .scale / 2 | floor))"') || true
+        [ -n "$xy" ] || return 0
+        hl_eval "hl.dispatch(hl.dsp.cursor.move({ x = ''${xy% *}, y = ''${xy#* } }))"
+      }
       has_workspace() { hyprctl workspaces -j | jq -e --arg w "''${ws#name:}" 'any(.[]; .name == $w)' >/dev/null; }
 
       case "''${1:-}" in
@@ -68,6 +78,7 @@ let
           # Creates the workspace on the new output (workspace rule) if no game
           # is running yet, and gives it keyboard focus for the remote player.
           hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+          warp_to "$out"
           ;;
 
         undo)
@@ -89,10 +100,11 @@ let
           fi
           if has_workspace; then
             hl_eval "hl.dispatch(hl.dsp.workspace.move({ workspace = \"$ws\", monitor = \"$target\" }))"
-          elif [ "$1" = detach ]; then
-            exit 0
+            hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+          elif [ "$1" = attach ]; then
+            hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
           fi
-          hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
+          warp_to "$target"
           ;;
 
         *)
