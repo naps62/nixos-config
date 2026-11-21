@@ -732,11 +732,11 @@
     "nvchad-starter": {
       "flake": false,
       "locked": {
-        "lastModified": 1795263059,
-        "narHash": "sha256-S3RrX4ANaRlmI9OiMoheUE386F3+B6dibHqagjZBK68=",
+        "lastModified": 1795263272,
+        "narHash": "sha256-r3JSeshTWI04AlBANWg/gd02zBaZToIPBuXxpaUvr+k=",
         "ref": "refs/heads/main",
-        "rev": "fbc5cb72f92cd1352982e3ac7298118f10b33fcc",
-        "revCount": 181,
+        "rev": "bb96c8eff627196e87e3719f2b7c624a015b03be",
+        "revCount": 182,
         "type": "git",
         "url": "https://git.naps.pt/naps62/nvim-config.git"
       },
