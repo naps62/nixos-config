@@ -19,6 +19,7 @@
 let
   cfg = config.custom.gaming.streamOutput;
   lockCfg = config.custom.gaming;
+  hyprCfg = config.custom.hyprland;
   lockBin = "${config.home.profileDirectory}/bin/sunshine-session-lock";
 
 
@@ -28,6 +29,7 @@ let
       pkgs.coreutils
       pkgs.findutils
       pkgs.jq
+      pkgs.dconf
       inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
     ];
     text = ''
@@ -57,6 +59,23 @@ let
         [ -n "$xy" ] || return 0
         hl_eval "hl.dispatch(hl.dsp.cursor.move({ x = ''${xy% *}, y = ''${xy#* } }))"
       }
+      # The cursor size suits the 4K monitor and is drawn into the stream, so
+      # it looks huge on a smaller client. It is global: scale it for the
+      # stream while one is attached, and restore it after.
+      set_cursor() {
+        local theme
+        theme=$(dconf read /org/gnome/desktop/interface/cursor-theme 2>/dev/null | tr -d "'") || true
+        [ -n "$theme" ] || return 0
+        hyprctl setcursor "$theme" "$1" >/dev/null || true
+      }
+      stream_cursor() {
+        local h
+        h=$(hyprctl monitors -j | jq -r --arg o "$out" '.[] | select(.name == $o) | .height') || true
+        [ -n "$h" ] || return 0
+        local size=$(( ${toString hyprCfg.cursorSize} * h / ${toString cfg.nativeHeight} ))
+        [ "$size" -ge 24 ] || size=24
+        set_cursor "$size"
+      }
       has_workspace() { hyprctl workspaces -j | jq -e --arg w "''${ws#name:}" 'any(.[]; .name == $w)' >/dev/null; }
 
       case "''${1:-}" in
@@ -79,12 +98,14 @@ let
           # is running yet, and gives it keyboard focus for the remote player.
           hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
           warp_to "$out"
+          stream_cursor
           ;;
 
         undo)
           # Removing the output hands its workspaces to a real screen; the game
           # keeps running there.
           if has_output; then hyprctl output remove "$out" || true; fi
+          set_cursor ${toString hyprCfg.cursorSize}
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}
           ;;
 
@@ -105,6 +126,7 @@ let
             hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
           fi
           warp_to "$target"
+          if [ "$1" = attach ]; then stream_cursor; else set_cursor ${toString hyprCfg.cursorSize}; fi
           ;;
 
         *)
@@ -144,6 +166,18 @@ in
       description = "Layout position of the stream output. Keep it away from the real screens.";
     };
 
+    localOutput = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = hyprCfg.shareOutput;
+      description = "Real screen that keeps notifications, so they never land on the stream.";
+    };
+
+    nativeHeight = lib.mkOption {
+      type = lib.types.int;
+      default = 2160;
+      description = "Height the cursor size was chosen for; the stream cursor scales from it.";
+    };
+
     fallbackWidth = lib.mkOption {
       type = lib.types.int;
       default = 1920;
@@ -165,6 +199,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Otherwise swaync follows focus, which sits on the stream while attached.
+    services.swaync.settings = lib.mkIf (cfg.localOutput != null) {
+      notification-window-preferred-output = cfg.localOutput;
+      control-center-preferred-output = cfg.localOutput;
+    };
+
     home.packages = [ sunshine-stream ];
 
     # Sunshine has hooks for app launch and quit only, not for a client
