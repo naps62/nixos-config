@@ -2,7 +2,9 @@
 #   ALT+Tab / ALT+SHIFT+Tab  Quickshell switcher, recent windows with live thumbnails
 #   ALT+grave                same, only the focused app's windows
 #   SUPER+Tab                Hyprspace overview (Mission Control)
-#   3-finger swipe           left/right switches workspace, up/down toggles overview
+#   SUPER+grave              window spread for this workspace (App Exposé)
+#   3-finger swipe           left/right switches workspace, up opens the overview,
+#                            down opens the spread (or closes the overview)
 {
   pkgs,
   inputs,
@@ -15,7 +17,7 @@ let
   qs = "${pkgs.quickshell}/bin/qs";
 in
 {
-  xdg.configFile."quickshell/switcher/shell.qml".text =
+  xdg.configFile =
     let
       names = [
         "base"
@@ -26,10 +28,14 @@ in
         "text"
         "subtext0"
       ];
+      themed =
+        file:
+        builtins.replaceStrings (map (n: "@${n}@") names) (map (n: c.${n}) names) (builtins.readFile file);
     in
-    builtins.replaceStrings (map (n: "@${n}@") names) (map (n: c.${n}) names) (
-      builtins.readFile ./switcher/shell.qml
-    );
+    {
+      "quickshell/switcher/shell.qml".text = themed ./switcher/shell.qml;
+      "quickshell/switcher/Expose.qml".source = ./switcher/Expose.qml;
+    };
 
   systemd.user.services.qs-switcher = {
     Unit = {
@@ -59,6 +65,8 @@ in
             workspaceInactiveBorder = "rgb(${c.surface1})",
             workspaceBorderSize = 2,
             centerAligned = true,
+            -- Swipes go through hl.gesture below, so up and down can differ.
+            disableGestures = true,
             -- Draw over windows instead of shrinking them, which flickers.
             affectStrut = false,
             autoDrag = true,
@@ -74,7 +82,47 @@ in
 
       hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
-      hl.bind("SUPER + TAB", function() hl.plugin.overview.toggle() end)
+      -- Hyprspace exposes no open/closed state, so track it here. It can go
+      -- stale when the overview closes itself; the next swipe resyncs it.
+      local overview_open = false
+      local function overview(open)
+        overview_open = open
+        if open then hl.plugin.overview.open() else hl.plugin.overview.close() end
+      end
+
+      local function spread_open()
+        for _, l in ipairs(hl.get_layers()) do
+          if l.namespace == "qs-expose" then return true end
+        end
+        return false
+      end
+
+      -- Window spread (macOS App Exposé) for the active workspace.
+      local function spread()
+        local mon = hl.get_active_monitor()
+        local parts = { mon.name, mon.x .. "," .. mon.y }
+        for _, w in ipairs(hl.get_workspace_windows(hl.get_active_workspace())) do
+          if w.mapped and not w.hidden then
+            local class = (w.class or ""):gsub("[^%w%._%-]", "")
+            table.insert(parts, table.concat({ w.address, w.at.x, w.at.y, w.size.x, w.size.y, class }, ","))
+          end
+        end
+        hl.exec_cmd("${qs} -c switcher ipc call switcher expose '" .. table.concat(parts, ";") .. "'")
+      end
+
+      hl.bind("SUPER + TAB", function() overview(not overview_open) end)
+      hl.bind("SUPER + GRAVE", spread)
+
+      hl.gesture({ fingers = 3, direction = "up", action = function()
+        if spread_open() then
+          hl.exec_cmd("${qs} -c switcher ipc call switcher exposeClose")
+        else
+          overview(true)
+        end
+      end })
+      hl.gesture({ fingers = 3, direction = "down", action = function()
+        if overview_open then overview(false) else spread() end
+      end })
 
       local function switcher(fn)
         return function()
@@ -88,6 +136,7 @@ in
       -- Releasing Alt picks the highlighted window.
       hl.bind("ALT + ALT_L", hl.dsp.exec_cmd("${qs} -c switcher ipc call switcher commit"), { release = true, transparent = true, ignore_mods = true })
 
+      hl.layer_rule({ match = { namespace = "qs-expose" }, blur = true, ignore_alpha = 0.3, no_anim = true })
       hl.layer_rule({ match = { namespace = "qs-switcher" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
     '';
   };

@@ -1,4 +1,4 @@
-// Alt+Tab switcher with live window thumbnails. Hyprland binds drive it over
+// Alt+Tab switcher and window spread, with live window thumbnails. Hyprland binds drive it over
 // `qs ipc call switcher <fn>`; see ../switching.nix.
 import QtQuick
 import QtQuick.Layouts
@@ -81,6 +81,13 @@ ShellRoot {
         function prevApp(monitor: string): void { root.show(-1, true, monitor); }
         function commit(): void { root.commit(); }
         function cancel(): void { root.cancel(); }
+        function expose(data: string): void { windowSpread.show(data); }
+        function exposeClose(): void { windowSpread.close(null); }
+    }
+
+    Expose {
+        id: windowSpread
+        theme: root.theme
     }
 
     PanelWindow {
