@@ -313,7 +313,9 @@ in
       -- Steam/Proton titles run under XWayland with WM_CLASS steam_app_<appid>.
       -- Native games have their own class: find it with `hyprctl clients` and
       -- add a rule like these.
-      hl.window_rule({ match = { class = "steam_app_.*" }, workspace = ${ws}, fullscreen = true })
+      -- render_unfocused: on NVIDIA a hidden Proton game stops getting frames
+      -- and its GPU work hangs (Xid 109 CTX SWITCH TIMEOUT).
+      hl.window_rule({ match = { class = "steam_app_.*" }, workspace = ${ws}, fullscreen = true, render_unfocused = true })
       -- Big Picture shares the `steam` class with the normal client.
       hl.window_rule({ match = { title = "Steam.Big.Picture.Mode" }, workspace = ${ws}, fullscreen = true })
       hl.window_rule({ match = { class = "heroic" }, workspace = ${ws}, tile = true })
