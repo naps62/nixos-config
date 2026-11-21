@@ -45,6 +45,7 @@ class Corner:
         win.add_controller(motion)
         win.present()
         self.win = win
+        self.monitor = monitor
 
     def on_enter(self, *_):
         if self.timer is None and not self.fired:
@@ -74,9 +75,13 @@ def main():
         corners.clear()
         for i in range(monitors.get_n_items()):
             corners.append(Corner(app, monitors.get_item(i)))
+        names = [c.monitor.get_connector() for c in corners]
+        print(f"hot corners on {names}", flush=True)
 
     def on_activate(app):
         display = Gdk.Display.get_default()
+        if not LayerShell.is_supported():
+            sys.exit(f"layer shell not supported on {type(display).__name__}")
         provider = Gtk.CssProvider()
         provider.load_from_string(
             "window, window.background { background: transparent; box-shadow: none; }"

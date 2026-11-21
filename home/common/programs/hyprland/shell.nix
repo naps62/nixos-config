@@ -280,6 +280,8 @@ let
           ]
         )
       }
+      # Layer shell is Wayland-only; under X11 GTK would map a stray 6px window.
+      export GDK_BACKEND=wayland
       # gtk4-layer-shell must load before libwayland-client.
       export LD_PRELOAD=${pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so
       exec ${python}/bin/python3 ${./hotcorner.py} 6 300 ${swayncClient} -t -sw
@@ -465,6 +467,7 @@ in
     Service = {
       ExecStart = toString hotcorner;
       Restart = "on-failure";
+      RestartSec = 2;
     };
   };
 
