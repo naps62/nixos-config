@@ -69,8 +69,63 @@ let
       done
     '';
   };
+
+  # Display state gamescope inherits. Switching from Hyprland garbles the image
+  # while a cold boot doesn't, so record what is left on the card before
+  # gamescope takes it, and diff a "switch" dump against a "cold" one.
+  snapshotDir = "$HOME/.local/state/drm-snapshots";
+  drmSnapshot = pkgs.writeShellApplication {
+    name = "drm-snapshot";
+    runtimeInputs = with pkgs; [
+      coreutils
+      drm_info
+    ];
+    text = ''
+      dir="${snapshotDir}"
+      mkdir -p "$dir"
+      # Autologin reaches gamescope within a minute of boot; later is a switch.
+      up=$(cut -d. -f1 /proc/uptime)
+      if [ "$up" -lt 180 ]; then label=cold; else label=switch; fi
+      for card in /dev/dri/card*; do
+        drm_info "$card" > "$dir/$(date +%Y%m%d-%H%M%S)-$label-$(basename "$card").txt" 2>&1 || true
+      done
+      # shellcheck disable=SC2012
+      ls -1t "$dir" | tail -n +21 | while read -r f; do rm -f "$dir/$f"; done
+    '';
+  };
+  drmSnapshotDiff = pkgs.writeShellApplication {
+    name = "drm-snapshot-diff";
+    runtimeInputs = with pkgs; [
+      coreutils
+      diffutils
+    ];
+    text = ''
+      dir="${snapshotDir}"
+      # shellcheck disable=SC2012
+      cold=$(ls -1t "$dir"/*-cold-* 2>/dev/null | head -1)
+      # shellcheck disable=SC2012
+      switch=$(ls -1t "$dir"/*-switch-* 2>/dev/null | head -1)
+      if [ -z "$cold" ] || [ -z "$switch" ]; then
+        echo "need one cold-boot and one switch snapshot in $dir" >&2
+        exit 1
+      fi
+      diff -u "$cold" "$switch"
+    '';
+  };
 in
 {
+  environment.systemPackages = [ drmSnapshotDiff ];
+
+  systemd.user.services.drm-snapshot = {
+    description = "Record display state before gamescope starts";
+    wantedBy = [ "gamescope-session.service" ];
+    before = [ "gamescope-session.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${drmSnapshot}/bin/drm-snapshot";
+    };
+  };
+
   systemd.services.session-watch = {
     description = "Record diagnostics when the desktop session goes bad";
     wantedBy = [ "multi-user.target" ];
