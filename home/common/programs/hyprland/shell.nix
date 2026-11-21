@@ -205,7 +205,66 @@ let
       .widget-mpris-player {
         border-radius: 10px;
       }
+
+      .widget-buttons-grid {
+        padding: ${px 6} 0;
+      }
+      .widget-buttons-grid > flowbox > flowboxchild > button {
+        margin: ${px 4};
+        padding: ${px 10} 0;
+        border-radius: 8px;
+        background: #${c.surface0};
+        color: #${c.text};
+      }
+      .widget-buttons-grid > flowbox > flowboxchild > button label {
+        font-size: ${px 20};
+      }
+      .widget-buttons-grid > flowbox > flowboxchild > button:hover {
+        background: #${c.surface1};
+      }
+      .widget-buttons-grid > flowbox > flowboxchild > button.active {
+        background: #${c.mauve};
+        color: #${c.crust};
+      }
+
+      .widget-volume,
+      .widget-slider {
+        padding: ${px 4} 0;
+      }
+      .widget-volume label,
+      .widget-slider label {
+        color: #${c.mauve};
+        font-size: ${px 18};
+        padding: 0 ${px 8};
+      }
+      .widget-volume trough highlight,
+      .widget-slider trough highlight {
+        background: #${c.mauve};
+      }
+      trough slider {
+        background-color: #${c.mauve};
+      }
     '';
+
+  wpctl = "${pkgs.wireplumber}/bin/wpctl";
+  bluetoothctl = "${pkgs.bluez}/bin/bluetoothctl";
+  swayncClient = "${pkgs.swaynotificationcenter}/bin/swaync-client";
+  # Close the centre, then start the app detached so it outlives the click.
+  closeAnd = cmd: "${swayncClient} -cp; ${pkgs.util-linux}/bin/setsid --fork ${cmd}";
+  bluetoothToggle = pkgs.writeShellScript "swaync-bluetooth-toggle" ''
+    if [ "$SWAYNC_TOGGLE_STATE" = true ]; then
+      ${bluetoothctl} power on
+    else
+      ${bluetoothctl} power off
+    fi
+  '';
+  bluetoothState = pkgs.writeShellScript "swaync-bluetooth-state" ''
+    if ${bluetoothctl} show | ${pkgs.gnugrep}/bin/grep -q "Powered: yes"; then
+      echo true
+    else
+      echo false
+    fi
+  '';
 
   cfgDir = config.xdg.configHome;
   # The previous generation managed themes/catppuccin as a real directory;
@@ -280,6 +339,9 @@ in
       widgets = [
         "title"
         "dnd"
+        "buttons-grid"
+        "volume"
+        "slider#mic"
         "mpris"
         "notifications"
       ];
@@ -293,6 +355,39 @@ in
         mpris = {
           image-size = scaled 64;
           autohide = true;
+        };
+        volume.label = "󰕾";
+        "slider#mic" = {
+          label = "󰍬";
+          cmd_getter = "${wpctl} get-volume @DEFAULT_AUDIO_SOURCE@ | ${pkgs.gawk}/bin/awk '{print int($2*100)}'";
+          cmd_setter = "${wpctl} set-volume @DEFAULT_AUDIO_SOURCE@ $value%";
+        };
+        buttons-grid = {
+          buttons-per-row = 5;
+          actions = [
+            {
+              label = "󰑐";
+              command = "${pkgs.wpaperd}/bin/wpaperctl next";
+            }
+            {
+              label = "󰸉";
+              command = closeAnd (lib.getExe pkgs.waypaper);
+            }
+            {
+              label = "󰂯";
+              type = "toggle";
+              command = toString bluetoothToggle;
+              update-command = toString bluetoothState;
+            }
+            {
+              label = "󰖩";
+              command = closeAnd "${pkgs.networkmanagerapplet}/bin/nm-connection-editor";
+            }
+            {
+              label = "󰌾";
+              command = closeAnd "${pkgs.systemd}/bin/loginctl lock-session";
+            }
+          ];
         };
       };
     };
