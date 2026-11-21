@@ -1,108 +1,112 @@
-"""Bottom-right hot corner: rest the pointer there to run a command.
+"""Bottom-right hot corner for Hyprland: rest the pointer there to run a command.
 
-One small transparent layer-shell surface per monitor. The command runs once
-the pointer has stayed inside for DWELL_MS, and again only after it leaves
-and comes back.
+Polls the cursor position over Hyprland's socket. Hyprland didn't deliver
+pointer events to a layer-shell corner surface, so this avoids one entirely.
+The command runs once the pointer has stayed within SIZE px of a monitor's
+bottom-right corner for DWELL_MS, and again only after it leaves.
 
 Usage: hotcorner <size-px> <dwell-ms> <command> [args...]
 """
 
+import glob
+import json
+import os
+import socket
 import subprocess
 import sys
-
-import gi
-
-gi.require_version("Gdk", "4.0")
-gi.require_version("Gtk", "4.0")
-gi.require_version("Gtk4LayerShell", "1.0")
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
-from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
+import time
 
 SIZE = int(sys.argv[1])
-DWELL_MS = int(sys.argv[2])
+DWELL = int(sys.argv[2]) / 1000
 COMMAND = sys.argv[3:]
+POLL = 0.05
+MONITOR_REFRESH = 5
 
 
 def log(msg):
     print(msg, flush=True)
 
 
-class Corner:
-    def __init__(self, app, monitor):
-        self.timer = None
-        self.fired = False
-        self.monitor = monitor
+def socket_path():
+    runtime = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    if sig:
+        return f"{runtime}/hypr/{sig}/.socket.sock"
+    # Not imported into the service environment: take the newest instance.
+    socks = glob.glob(f"{runtime}/hypr/*/.socket.sock")
+    if not socks:
+        return None
+    return max(socks, key=os.path.getmtime)
 
-        win = Gtk.Window(application=app)
-        win.set_default_size(SIZE, SIZE)
-        LayerShell.init_for_window(win)
-        LayerShell.set_namespace(win, "hotcorner")
-        LayerShell.set_layer(win, LayerShell.Layer.OVERLAY)
-        LayerShell.set_monitor(win, monitor)
-        LayerShell.set_anchor(win, LayerShell.Edge.BOTTOM, True)
-        LayerShell.set_anchor(win, LayerShell.Edge.RIGHT, True)
-        LayerShell.set_exclusive_zone(win, -1)
-        LayerShell.set_keyboard_mode(win, LayerShell.KeyboardMode.NONE)
 
-        motion = Gtk.EventControllerMotion()
-        motion.connect("enter", self.on_enter)
-        motion.connect("leave", self.on_leave)
-        win.add_controller(motion)
-        win.present()
-        self.win = win
+def query(path, cmd):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(1)
+        s.connect(path)
+        s.sendall(f"j/{cmd}".encode())
+        chunks = []
+        while chunk := s.recv(65536):
+            chunks.append(chunk)
+    return json.loads(b"".join(chunks))
 
-    def on_enter(self, *_):
-        log(f"enter {self.monitor.get_connector()}")
-        if self.timer is None and not self.fired:
-            self.timer = GLib.timeout_add(DWELL_MS, self.fire)
 
-    def on_leave(self, *_):
-        log("leave")
-        if self.timer is not None:
-            GLib.source_remove(self.timer)
-        self.timer = None
-        self.fired = False
-
-    def fire(self):
-        self.timer = None
-        self.fired = True
-        log(f"run {COMMAND}")
-        subprocess.Popen(COMMAND, start_new_session=True)
-        return GLib.SOURCE_REMOVE
+def corners(path):
+    # Bottom-right of each monitor in layout coordinates, as cursorpos reports.
+    result = []
+    for m in query(path, "monitors"):
+        w = m["width"] / m["scale"]
+        h = m["height"] / m["scale"]
+        if m["transform"] % 2:
+            w, h = h, w
+        result.append((m["name"], m["x"] + w, m["y"] + h))
+    return result
 
 
 def main():
-    app = Gtk.Application(application_id="dev.naps62.hotcorner")
-    corners = []
+    entered_at = None
+    fired = False
+    boxes = []
+    boxes_at = 0
+    path = None
 
-    def sync(monitors, *_):
-        # Rebuild on hotplug: one corner per connected monitor.
-        for corner in corners:
-            corner.win.destroy()
-        corners.clear()
-        for i in range(monitors.get_n_items()):
-            corners.append(Corner(app, monitors.get_item(i)))
-        names = [c.monitor.get_connector() for c in corners]
-        log(f"hot corners on {names}")
+    while True:
+        try:
+            if path is None or not os.path.exists(path):
+                path = socket_path()
+                boxes_at = 0
+                if path is None:
+                    time.sleep(1)
+                    continue
+            now = time.monotonic()
+            if now - boxes_at > MONITOR_REFRESH:
+                new = corners(path)
+                if new != boxes:
+                    log(f"hot corners on {[b[0] for b in new]}")
+                boxes = new
+                boxes_at = now
+            pos = query(path, "cursorpos")
+            x, y = pos["x"], pos["y"]
+            inside = any(
+                right - SIZE <= x <= right and bottom - SIZE <= y <= bottom
+                for _, right, bottom in boxes
+            )
+        except (OSError, ValueError, KeyError) as e:
+            log(f"hyprland query failed: {e}")
+            path = None
+            time.sleep(1)
+            continue
 
-    def on_activate(app):
-        display = Gdk.Display.get_default()
-        if not LayerShell.is_supported():
-            sys.exit(f"layer shell not supported on {type(display).__name__}")
-        provider = Gtk.CssProvider()
-        provider.load_from_string(
-            "window, window.background { background: transparent; box-shadow: none; }"
-        )
-        Gtk.StyleContext.add_provider_for_display(
-            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
-        )
-        monitors = display.get_monitors()
-        monitors.connect("items-changed", sync)
-        sync(monitors)
-        app.hold()
+        if not inside:
+            entered_at = None
+            fired = False
+        elif entered_at is None:
+            entered_at = now
+        elif not fired and now - entered_at >= DWELL:
+            fired = True
+            log(f"run {COMMAND}")
+            subprocess.Popen(COMMAND, start_new_session=True)
 
-    app.connect("activate", on_activate)
-    app.run([])
+        time.sleep(POLL)
 
 
 if __name__ == "__main__":

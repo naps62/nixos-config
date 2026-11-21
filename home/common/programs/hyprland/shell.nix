@@ -258,34 +258,10 @@ let
   '';
 
   # Hot corner: rest the pointer in the bottom-right corner for 300ms to
-  # toggle the notification centre. 6px, so it doesn't catch normal clicks.
-  # Own script because waycorner aborts on current wl_shm.
-  hotcorner =
-    let
-      python = pkgs.python3.withPackages (p: [ p.pygobject3 ]);
-    in
-    pkgs.writeShellScript "hotcorner" ''
-      export GI_TYPELIB_PATH=${
-        lib.makeSearchPath "lib/girepository-1.0" (
-          with pkgs;
-          [
-            gtk4
-            gtk4-layer-shell
-            glib.out
-            gobject-introspection
-            pango.out
-            gdk-pixbuf
-            harfbuzz
-            graphene
-          ]
-        )
-      }
-      # Layer shell is Wayland-only; under X11 GTK would map a stray 6px window.
-      export GDK_BACKEND=wayland
-      # gtk4-layer-shell must load before libwayland-client.
-      export LD_PRELOAD=${pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so
-      exec ${python}/bin/python3 ${./hotcorner.py} 6 300 ${swayncClient} -t -sw
-    '';
+  # toggle the notification centre. Polls Hyprland's cursor position.
+  hotcorner = pkgs.writeShellScript "hotcorner" ''
+    exec ${pkgs.python3}/bin/python3 ${./hotcorner.py} 6 300 ${swayncClient} -t -sw
+  '';
 
   cfgDir = config.xdg.configHome;
   # The previous generation managed themes/catppuccin as a real directory;
