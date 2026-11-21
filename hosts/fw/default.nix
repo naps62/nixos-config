@@ -55,6 +55,15 @@
   # CPU governor.
   services.tlp.enable = lib.mkForce false;
 
+  # Lid closed: suspend, then hibernate after 2h so a forgotten laptop never
+  # drains flat. Needs the LUKS swap partition from INSTALL.md, at least as big
+  # as RAM. systemd's initrd finds the hibernation image on its own.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend-then-hibernate";
+    HandleLidSwitchExternalPower = "suspend";
+  };
+  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+
   # Set explicitly even though the Framework module defaults them on.
   services.fprintd.enable = true;
   services.fwupd.enable = true;

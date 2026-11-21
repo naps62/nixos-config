@@ -2,9 +2,9 @@
 
 Framework Laptop 13 Pro (Intel Core Ultra Series 3). Uses nixos-hardware's
 `framework-intel-core-ultra-series3` module. Disk layout matches arrakis: a
-LUKS2-encrypted ext4 root and an unencrypted EFI partition. There is no swap
-partition; `zramSwap` from `hosts/common/global` covers memory pressure, but
-it does not allow hibernation.
+LUKS2-encrypted ext4 root, a LUKS2-encrypted swap partition for hibernation,
+and an unencrypted EFI partition. Closing the lid suspends, and after 2 hours
+the laptop hibernates (see `hosts/fw/default.nix`).
 
 Before you start, have a Gitea access token with read access to
 `naps62/nixos-config`, `yolo/agent-skills`, `yolo/rev`, `yolo/slicer` and
@@ -26,6 +26,10 @@ nmtui
 
 The internal disk is usually `/dev/nvme0n1`. Check with `lsblk` first.
 
+Set `SWAP` to your RAM size plus a little, so a full hibernation image fits:
+`40GiB` for 32 GB of RAM, `72GiB` for 64 GB. Use the same passphrase for both
+LUKS volumes and boot asks for it only once.
+
 **Warning:** this erases everything on the disk.
 
 ```
@@ -33,13 +37,19 @@ DISK=/dev/nvme0n1
 parted $DISK -- mklabel gpt
 parted $DISK -- mkpart ESP fat32 1MiB 1GiB
 parted $DISK -- set 1 esp on
-parted $DISK -- mkpart root 1GiB 100%
+SWAP=40GiB
+parted $DISK -- mkpart root 1GiB -$SWAP
+parted $DISK -- mkpart swap -$SWAP 100%
 
 cryptsetup luksFormat --type luks2 ${DISK}p2
 cryptsetup open ${DISK}p2 cryptroot
+cryptsetup luksFormat --type luks2 ${DISK}p3
+cryptsetup open ${DISK}p3 cryptswap
 
 mkfs.fat -F 32 -n BOOT ${DISK}p1
 mkfs.ext4 -L nixos /dev/mapper/cryptroot
+mkswap -L swap /dev/mapper/cryptswap
+swapon /dev/mapper/cryptswap
 
 mount /dev/mapper/cryptroot /mnt
 mkdir -p /mnt/boot
@@ -52,8 +62,8 @@ mount -o umask=077 ${DISK}p1 /mnt/boot
 nixos-generate-config --root /mnt
 ```
 
-This writes `/mnt/etc/nixos/hardware-configuration.nix` with the real UUIDs
-and the LUKS device.
+This writes `/mnt/etc/nixos/hardware-configuration.nix` with the real UUIDs,
+both LUKS devices and the swap device. Check that `swapDevices` is not empty.
 
 ## 4. Clone the repo and drop the hardware config in
 
@@ -105,9 +115,11 @@ with `passwd`.
 3. Import the `wg-home` WireGuard connection into NetworkManager (it lives
    outside the flake). Once it is up, the yolo cache and the SMB mounts work.
 4. Apply the home config: `nh home switch .`
-5. Enroll a fingerprint: `fprintd-enroll`.
-6. Update firmware: `fwupdmgr refresh && fwupdmgr update`.
-7. Copy or create SSH and GPG keys.
+5. Test hibernation once: `systemctl hibernate`. It should power off and
+   come back to the same session after the LUKS prompt.
+6. Enroll a fingerprint: `fprintd-enroll`.
+7. Update firmware: `fwupdmgr refresh && fwupdmgr update`.
+8. Copy or create SSH and GPG keys.
 
 ## Secrets
 
