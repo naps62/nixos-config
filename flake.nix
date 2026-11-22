@@ -56,7 +56,10 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    claude-code.url = "github:sadjow/claude-code-nix";
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Pinned to the tag, and pins its own nixpkgs — it is a verified Rust build.
     # Bump deliberately, not via `flake update`.
     # Semantic-diff tool rev calls via REV_SEM_BIN. NOT nixpkgs' `sem`, which is
