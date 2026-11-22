@@ -312,12 +312,15 @@ let
   # The previous generation managed themes/catppuccin as a real directory;
   # an empty leftover would make ln put the link inside it.
   dropOldThemeDir = "[ -d ${cfgDir}/walker/themes/catppuccin ] && [ ! -L ${cfgDir}/walker/themes/catppuccin ] && rmdir ${cfgDir}/walker/themes/catppuccin || true";
+  # Walker only restarts when the flavour changed; at login it is usually
+  # already right, and a restart delays the launcher by seconds.
   switchTo = flavour: ''
     ${dropOldThemeDir}
+    [ "$(readlink ${cfgDir}/walker/themes/catppuccin)" = ${cfgDir}/walker/themes/catppuccin-${flavour} ] || changed=1
     ln -sfn ${cfgDir}/walker/themes/catppuccin-${flavour} ${cfgDir}/walker/themes/catppuccin
     ln -sfn ${cfgDir}/swaync/style-${flavour}.css ${cfgDir}/swaync/style.css
     ${pkgs.swaynotificationcenter}/bin/swaync-client --reload-css || true
-    ${pkgs.systemd}/bin/systemctl --user try-restart walker.service || true
+    [ -z "''${changed:-}" ] || ${pkgs.systemd}/bin/systemctl --user try-restart walker.service || true
   '';
 in
 {
