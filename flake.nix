@@ -36,11 +36,18 @@
       url = "github:ndom91/rose-pine-hyprcursor";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Workspace overview plugin source, newer than nixpkgs' hyprspace. Built
-    # against nixpkgs' Hyprland in home/common/programs/hyprland/switching.nix.
+    # hyprland pins its own nixpkgs to match its cachix cache — do not follow,
+    # or it compiles from source.
+    hyprland = {
+      type = "git";
+      url = "https://github.com/hyprwm/Hyprland";
+      submodules = true;
+    };
+    # Workspace overview plugin. Must build against our exact Hyprland, since
+    # plugins break on any ABI change.
     hyprspace = {
       url = "github:KZDKM/Hyprspace";
-      flake = false;
+      inputs.hyprland.follows = "hyprland";
     };
     # Catppuccin ports for apps we don't hand-theme (fuzzel, mako, ...).
     catppuccin = {

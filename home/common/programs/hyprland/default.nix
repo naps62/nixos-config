@@ -2,10 +2,13 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
   cfg = config.custom.hyprland;
+
+  hyprPkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
 
   osd =
     "${pkgs.swayosd}/bin/swayosd-client"
@@ -30,7 +33,7 @@ let
   # you actually want to show. Auto-picking it would silently share the wrong
   # display. shareOutput is pinned per-host instead.
   sharePicker = pkgs.writeShellScriptBin "xdph-auto-picker" ''
-    realPicker="${pkgs.xdg-desktop-portal-hyprland}/bin/hyprland-share-picker"
+    realPicker="${hyprPkgs.xdg-desktop-portal-hyprland}/bin/hyprland-share-picker"
 
     if [ -e "$HOME/.config/hypr/share-picker-manual" ]; then
       exec "$realPicker" "$@"
@@ -40,7 +43,7 @@ let
 
     # Only auto-select if that output is actually connected right now; otherwise
     # fall back to the picker rather than sharing something unexpected.
-    if ${pkgs.hyprland}/bin/hyprctl monitors -j 2>/dev/null \
+    if ${hyprPkgs.hyprland}/bin/hyprctl monitors -j 2>/dev/null \
       | ${pkgs.jq}/bin/jq -e --arg o "$want" 'any(.[]; .name == $o)' >/dev/null 2>&1; then
       printf '[SELECTION]r/screen:%s\n' "$want"
     else
@@ -64,7 +67,7 @@ let
       libnotify
       satty
       coreutils
-      pkgs.hyprland
+      hyprPkgs.hyprland
     ];
     text = builtins.readFile ./screenshot.sh;
   };
@@ -96,7 +99,7 @@ let
       lua=$(printf 'return hl.dispatch(hl.dsp.dpms({ action = "%s" }))' "$action")
     fi
 
-    exec ${pkgs.hyprland}/bin/hyprctl eval "$lua"
+    exec ${hyprPkgs.hyprland}/bin/hyprctl eval "$lua"
   '';
 in
 {
