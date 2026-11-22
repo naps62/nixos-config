@@ -5,7 +5,7 @@
   ...
 }:
 let
-  claude-desktop = pkgs.callPackage ../../../pkgs/claude-desktop/package.nix {
+  claude-desktop = pkgs.claude-desktop.override {
     inherit (config.custom.aiApps) deviceScaleFactor;
   };
 in

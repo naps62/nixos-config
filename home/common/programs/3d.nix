@@ -6,8 +6,6 @@
 }:
 let
   cfg = config.custom.blender;
-
-  blender-mcp = pkgs.callPackage ../../../pkgs/blender-mcp/package.nix { };
 in
 {
   options.custom.blender = {
@@ -35,7 +33,7 @@ in
       # launches. The other half is the "MCP" add-on, installed per host from
       # Blender's extension repo (lab.blender.org) so it keeps its in-app
       # update notifications — nothing works until it is enabled and started.
-      blender-mcp
+      pkgs.blender-mcp
     ];
 
     fonts.fontconfig.enable = true;

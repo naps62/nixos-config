@@ -37,10 +37,6 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    rose-pine-hyprcursor = {
-      url = "github:ndom91/rose-pine-hyprcursor";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Workspace overview plugin source, newer than nixpkgs' hyprspace. Built
     # against nixpkgs' Hyprland in home/common/programs/hyprland/switching.nix.
     hyprspace = {
@@ -112,6 +108,7 @@
     }@inputs:
     let
       inherit (self) outputs;
+      localPackages = import ./overlays;
       pkgsFor = nixpkgs.lib.genAttrs (import systems) (
         system:
         import nixpkgs {
@@ -120,6 +117,7 @@
           config.android_sdk.accept_license = true;
           overlays = [
             inputs.foundry.overlay
+            localPackages
           ];
         }
       );
@@ -170,6 +168,12 @@
       homeConfigurations = nixpkgs.lib.mapAttrs' (
         name: host: nixpkgs.lib.nameValuePair "${site.user}@${name}" (mkHome host)
       ) hosts;
+
+      # Everything in ./overlays, buildable on its own: `nix build .#pi`.
+      packages = nixpkgs.lib.genAttrs (import systems) (
+        system:
+        nixpkgs.lib.genAttrs (builtins.attrNames (localPackages null null)) (name: pkgsFor.${system}.${name})
+      );
 
       # `nix flake check --no-build` evaluates every host's system and home
       # config; CI runs exactly that.

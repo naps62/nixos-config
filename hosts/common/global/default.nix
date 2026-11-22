@@ -1,7 +1,6 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [
-    inputs.home-manager.nixosModules.home-manager
     ./nix.nix
     ./ssh.nix
   ];
