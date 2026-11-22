@@ -1,7 +1,7 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 # The LUKS passphrase is the login. NEVER enable without full-disk encryption:
-# power-on would land on an open desktop. gnome-keyring is no longer unlocked
-# at login, so it asks for its password once per boot.
+# power-on would land on an open desktop. gnome-keyring unlocks only if its
+# password equals the LUKS passphrase; otherwise it asks once per boot.
 let
   cfg = config.custom.luksAutoLogin;
 in
@@ -22,6 +22,21 @@ in
         user = "naps62";
       };
       defaultSession = lib.mkDefault "hyprland";
+    };
+
+    # systemd-cryptsetup leaves the passphrase in root's kernel keyring as
+    # "cryptsetup" for ~2.5 min; hand it to gnome-keyring as the login password.
+    security.pam.services.sddm-autologin.rules.auth = {
+      systemd_loadkey = {
+        order = 10250;
+        control = "optional";
+        modulePath = "${config.systemd.package}/lib/security/pam_systemd_loadkey.so";
+      };
+      gnome_keyring = {
+        order = 10260;
+        control = "optional";
+        modulePath = "${pkgs.gnome-keyring}/lib/security/pam_gnome_keyring.so";
+      };
     };
   };
 }
