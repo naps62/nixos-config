@@ -38,6 +38,9 @@
 
   networking.hostName = "fw";
 
+  # LUKS passphrase doubles as the login; see display/luks-autologin.nix.
+  custom.luksAutoLogin.enable = true;
+
   # Same NAS and yolo shares as arrakis, over the wg-home VPN.
   custom.smbMounts = [
     {

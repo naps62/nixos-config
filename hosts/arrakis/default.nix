@@ -35,6 +35,9 @@
 
   networking.hostName = "arrakis";
 
+  # LUKS passphrase doubles as the login; see display/luks-autologin.nix.
+  custom.luksAutoLogin.enable = true;
+
   # NAS media share — reachable only over the wg-home VPN. Lazy automount, so it
   # never blocks boot and (re)mounts on first access once the VPN is up.
   custom.smbMounts = [
