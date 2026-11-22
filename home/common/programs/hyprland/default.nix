@@ -307,6 +307,9 @@ in
         hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
         hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
         hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
+        hl.curve("easeOutExpo", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
+        hl.curve("easeInQuart", { type = "bezier", points = { { 0.5, 0 }, { 0.75, 0 } } })
+        hl.curve("smooth", { type = "bezier", points = { { 0.4, 0 }, { 0.2, 1 } } })
 
         hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
         hl.animation({ leaf = "border", enabled = true, speed = 5, bezier = "easeOutQuint" })
@@ -317,10 +320,12 @@ in
         hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.5, bezier = "almostLinear" })
         hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "quick" })
         hl.animation({ leaf = "layers", enabled = true, speed = 3.8, bezier = "easeOutQuint" })
-        hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQuint", style = "fade" })
-        hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-        hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.8, bezier = "almostLinear" })
-        hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.4, bezier = "almostLinear" })
+        -- Layers leave by fading while the slow ease-in barely moves them, so a
+        -- "slide" layer fades out with a short drift towards its edge.
+        hl.animation({ leaf = "layersIn", enabled = true, speed = 4.5, bezier = "easeOutExpo", style = "fade" })
+        hl.animation({ leaf = "layersOut", enabled = true, speed = 5, bezier = "easeInQuart", style = "fade" })
+        hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2, bezier = "smooth" })
+        hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.2, bezier = "smooth" })
         hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slide" })
         hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "easeOutQuint", style = "slidevert" })
 
@@ -356,8 +361,11 @@ in
 
         -- layer rules
         hl.layer_rule({ match = { namespace = "walker" }, blur = true, ignore_alpha = 0.5, animation = "popin 90%" })
-        hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
-        hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.5, animation = "slide right" })
+        -- swaync slides each card in from the right and fades it out itself, so
+        -- its popup layer only fades. A low ignore_alpha keeps the blur until
+        -- the card is almost gone, instead of dropping it halfway.
+        hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.1, animation = "fade" })
+        hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.1, animation = "slide right" })
         hl.layer_rule({ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.5 })
 
         -- workspace rules

@@ -168,6 +168,10 @@ let
       .notification-content .time {
         font-size: ${px 11};
       }
+      .notification-background .close-button,
+      .notification .notification-action {
+        transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+      }
       .notification-background .close-button {
         border-radius: 999px;
         color: #${c.text};
