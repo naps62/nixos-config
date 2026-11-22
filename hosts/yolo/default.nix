@@ -16,6 +16,10 @@
   # screen and reports no error.
   networking.hostName = "yolo";
 
+  # A VM on a trusted LAN segment whose whole job is serving ports: agent dev
+  # servers on arbitrary ports, the web previews, Sunshine, Samba, the cache.
+  networking.firewall.enable = false;
+
   # Sunshine as the remote desktop. The web UI is only reachable over the
   # network here: .250.1 now, the site address after the IP handover.
   custom.sunshine = {

@@ -3,6 +3,7 @@ _:
 {
   imports = [
     ./base.nix
+    ../features/firewall.nix
     ../features/iwd.nix
     ../features/localsend.nix
     ../features/flatpak.nix

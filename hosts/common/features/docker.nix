@@ -13,6 +13,4 @@ _:
   systemd.services.docker.serviceConfig.TimeoutStopSec = "45s";
 
   users.groups.docker = { };
-
-  networking.firewall.enable = false;
 }
