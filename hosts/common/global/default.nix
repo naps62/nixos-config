@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ./boot.nix
     ./nix.nix
     ./ssh.nix
   ];
@@ -47,15 +48,8 @@
   # Took 9s to stop on arrakis with the network already down.
   systemd.services.systemd-timesyncd.serviceConfig.TimeoutStopSec = "2s";
 
-  # Loaded in the initrd so mounting /boot needs no modprobe. On arrakis the
-  # IPU6 camera driver stalls module loading for 10s, which held /boot and
-  # everything after local-fs.target.
-  boot.initrd.kernelModules = [
-    "vfat"
-    "nls_cp437"
-    "nls_iso8859-1"
-  ];
-
   # Periodic SSD TRIM.
   services.fstrim.enable = true;
+
+  system.stateVersion = "24.05";
 }

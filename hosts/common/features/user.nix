@@ -24,14 +24,4 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFQZ5qTY8MLTMCe6FUUcHH3vFiElLY8Nu4yJRi2VS40S"
     ];
   };
-
-  boot.loader = {
-    systemd-boot.enable = true;
-    # Cap boot menu entries so old generations don't accumulate forever
-    # (GC prunes the store; this prunes the boot entries).
-    systemd-boot.configurationLimit = 20;
-    efi.canTouchEfiVariables = true;
-  };
-
-  system.stateVersion = "24.05";
 }

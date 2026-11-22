@@ -3,6 +3,8 @@ _:
 {
   imports = [
     ../features/laptop.nix
-    ../features/boot-splash.nix
   ];
+
+  # Graphical LUKS unlock.
+  custom.boot.splash = "catppuccin-mocha";
 }

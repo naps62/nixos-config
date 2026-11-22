@@ -16,21 +16,13 @@
 
   networking.hostName = "konishi";
 
-  # Hide boot text: the console only shows Gaming Mode starting.
-  boot.consoleLogLevel = 0;
-  # spinner, not the default bgrt: bgrt shows the firmware logo, which the BIOS
-  # has disabled here.
-  boot.plymouth = {
-    enable = true;
-    theme = "spinner";
+  # Hide boot text: the console only shows Gaming Mode starting. spinner, not
+  # the default bgrt: bgrt shows the firmware logo, which the BIOS has disabled
+  # here.
+  custom.boot = {
+    splash = "spinner";
+    silent = true;
   };
-  boot.kernelParams = [
-    "quiet"
-    "loglevel=3"
-    "udev.log_level=3"
-    "systemd.show_status=false"
-    "vt.global_cursor_default=0"
-  ];
 
   systemd.services.transmission.wantedBy = lib.mkForce [ ];
 

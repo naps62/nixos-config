@@ -43,7 +43,7 @@ console surface, so the Proxmox noVNC console and `qm screendump` both go dark.
 This plus `boot.kernelParams = [ "console=ttyS0,115200" ]` keeps
 `qm terminal 132` working as the only out-of-band way in.
 
-**`--bios ovmf`.** `hosts/common/features/user.nix` uses systemd-boot, which
+**`--bios ovmf`.** `hosts/common/global/boot.nix` uses systemd-boot, which
 needs UEFI. SeaBIOS gives an unbootable disk.
 
 ## Why the render node has to be pinned
