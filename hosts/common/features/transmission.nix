@@ -3,7 +3,9 @@
   services.transmission = {
     enable = true;
     package = pkgs.transmission_4;
-    openRPCPort = true;
+    # The web UI (9091) has no password, so it is not opened in the firewall:
+    # use it from the machine itself. yolo runs without a firewall and still
+    # serves it on the LAN.
     openPeerPorts = true;
     settings = {
       rpc-bind-address = "0.0.0.0";
