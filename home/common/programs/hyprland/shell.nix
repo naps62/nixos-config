@@ -288,7 +288,7 @@ let
     [ "leave" "${hotDwell} leave ${name}" ]
   ];
   overviewMargin = config.custom.hyprland.overviewEdgeMargin;
-  hyprctl = "${inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland}/bin/hyprctl";
+  hyprctl = "${pkgs.hyprland}/bin/hyprctl";
   waygapsConfig = (pkgs.formats.toml { }).generate "waygaps.toml" (
     {
       notifications = {
