@@ -29,6 +29,7 @@
     ../common/features/udisks.nix
     ../common/features/yolo-cache.nix
     ../common/features/home
+    ../common/features/fast-boot.nix
   ];
 
   networking.hostName = "arrakis";

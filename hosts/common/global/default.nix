@@ -42,6 +42,10 @@
   # Compressed RAM swap — better behaviour under memory pressure.
   zramSwap.enable = true;
 
+  # Default is 90s, which a single hung unit spends in full on every shutdown.
+  systemd.settings.Manager.DefaultTimeoutStopSec = "15s";
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "10s";
+
   # Periodic SSD TRIM.
   services.fstrim.enable = true;
 }
