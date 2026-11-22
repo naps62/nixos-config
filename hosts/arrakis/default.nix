@@ -30,6 +30,7 @@
     ../common/features/yolo-cache.nix
     ../common/features/home
     ../common/features/fast-boot.nix
+    ../common/features/boot-splash.nix
   ];
 
   networking.hostName = "arrakis";
