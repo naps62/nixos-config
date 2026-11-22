@@ -426,6 +426,9 @@ in
 
         -- lock (routes through logind -> hypridle lock_cmd -> hyprlock)
         hl.bind(mod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
+        -- lid close locks even when logind does not suspend (docked, or a
+        -- delay before suspend), not only via before_sleep_cmd
+        hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("loginctl lock-session"), { locked = true })
 
         hl.bind(mod .. " + space", hl.dsp.exec_cmd("${pkgs.walker}/bin/walker"))
 
