@@ -5,7 +5,7 @@
   ...
 }:
 # Moonlight — client counterpart to the Sunshine host
-# (hosts/common/features/gaming/sunshine.nix). User-space, so it lives here in
+# (hosts/common/features/sunshine.nix). User-space, so it lives here in
 # the home gaming module rather than next to the Sunshine service.
 #
 # Gated by its own option, independent of `custom.gaming.enable`: a laptop can

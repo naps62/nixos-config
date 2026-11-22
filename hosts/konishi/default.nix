@@ -68,22 +68,13 @@
   # (home/common/programs/gaming/stream-output.nix).
   custom.gamingMode.bootToDesktop = false;
 
-  # Requires the home-manager config, which installs sunshine-stream. A failing
-  # prep command makes Sunshine refuse the launch.
-  custom.sunshine.hyprlandArgs = [
-    "output_name=STREAM"
-    # Replaces the global_prep_cmd in sunshine.conf: sunshine-stream also
-    # runs sunshine-session-lock.
-    (
-      "global_prep_cmd="
-      + builtins.toJSON [
-        {
-          do = "${site.home}/.nix-profile/bin/sunshine-stream do";
-          undo = "${site.home}/.nix-profile/bin/sunshine-stream undo";
-        }
-      ]
-    )
-  ];
+  # sunshine-stream comes from the home config (custom.gaming.streamOutput)
+  # and also runs sunshine-session-lock.
+  custom.sunshine = {
+    nvenc = true;
+    streamOutput = "STREAM";
+    prepCommand = "sunshine-stream";
+  };
 
   networking.nameservers = [
     "100.100.100.100"

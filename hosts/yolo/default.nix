@@ -9,13 +9,23 @@
     ./hardware-configuration.nix
     ./binary-cache.nix
     ../common/profiles/base.nix
-    ../common/features/remote-desktop.nix
   ];
 
   # Hypervisor-side settings this host depends on are in ./PROXMOX.md —
   # `vga: virtio-gl` in particular, without which sunshine captures a black
   # screen and reports no error.
   networking.hostName = "yolo";
+
+  # Sunshine as the remote desktop. The web UI is only reachable over the
+  # network here: .250.1 now, the site address after the IP handover.
+  custom.sunshine = {
+    enable = true;
+    capture = "kms";
+    webUiOrigins = [
+      "https://10.7.250.1:47990"
+      "https://${site.yolo.address}:47990"
+    ];
+  };
 
   # Hung shutdown waiting on systemd-zram-setup@zram0: deactivating zram swap
   # has to fault every stored page back into RAM first. Redundant here anyway —

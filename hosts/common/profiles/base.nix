@@ -8,6 +8,7 @@ _:
     ../features/display
     ../features/pipewire.nix
     ../features/docker.nix
+    ../features/sunshine.nix
     ../features/fonts.nix
     ../features/kdeconnect.nix
     ../features/nix-ld.nix

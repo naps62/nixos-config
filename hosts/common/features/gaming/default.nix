@@ -6,8 +6,15 @@
 {
   imports = [
     ./steam.nix
-    ./sunshine.nix
   ];
+
+  # Stream the Hyprland desktop and Gaming Mode to Moonlight clients. NVENC is
+  # the host's call (custom.sunshine.nvenc).
+  custom.sunshine = {
+    enable = true;
+    capture = "wlr";
+    virtualDualSense = true;
+  };
 
   # Feral gamemode: games (and Lutris/Steam launch options) can request a
   # CPU-governor / scheduling boost via `gamemoderun %command%`.

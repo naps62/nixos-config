@@ -12,9 +12,9 @@
 # physical screens keep the rest of the desktop. When the client leaves, the
 # output is removed and Hyprland moves the workspace back to a real screen.
 #
-# Sunshine side: hosts/common/features/gaming/sunshine.nix passes
+# Sunshine side: hosts/common/features/sunshine.nix passes
 # `output_name=<output>` and runs `sunshine-stream do|undo` as its
-# global_prep_cmd (custom.sunshine.hyprlandArgs).
+# global_prep_cmd (custom.sunshine.prepCommand).
 let
   cfg = config.custom.gaming.streamOutput;
   lockCfg = config.custom.gaming;
