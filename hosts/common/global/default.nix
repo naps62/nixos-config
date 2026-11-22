@@ -45,6 +45,8 @@
   # Default is 90s, which a single hung unit spends in full on every shutdown.
   systemd.settings.Manager.DefaultTimeoutStopSec = "15s";
   systemd.user.settings.Manager.DefaultTimeoutStopSec = "10s";
+  # Took 9s to stop on arrakis with the network already down.
+  systemd.services.systemd-timesyncd.serviceConfig.TimeoutStopSec = "2s";
 
   # Periodic SSD TRIM.
   services.fstrim.enable = true;
