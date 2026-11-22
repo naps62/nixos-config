@@ -24,6 +24,10 @@ in
       defaultSession = lib.mkDefault "hyprland";
     };
 
+    # Services get a private session keyring by default, which hides root's
+    # user keyring from pam_systemd_loadkey. Link it in.
+    systemd.services.display-manager.serviceConfig.KeyringMode = "shared";
+
     # systemd-cryptsetup leaves the passphrase in root's kernel keyring as
     # "cryptsetup" for ~2.5 min; hand it to gnome-keyring as the login password.
     security.pam.services.sddm-autologin.rules.auth = {
