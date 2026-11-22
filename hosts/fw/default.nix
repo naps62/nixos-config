@@ -27,7 +27,6 @@
     ../common/features/ledger.nix
     ../common/features/smb-mounts.nix
     ../common/features/transmission.nix
-    ../common/features/ydotool.nix
     ../common/features/udisks.nix
     ../common/features/yolo-cache.nix
     ../common/features/home

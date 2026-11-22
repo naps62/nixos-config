@@ -17,7 +17,6 @@
     ../common/features/localsend.nix
     ../common/programs/3d.nix
     ../common/programs/slicer.nix
-    ../common/programs/godot.nix
     ../common/programs/gaming
     ./monitors.nix
   ];
@@ -38,9 +37,6 @@
 
   # Moonlight: client for the Sunshine server on konishi (stream games to this laptop).
   custom.gaming.moonlight = true;
-
-  # RetroArch (bare — cores/ROMs added by hand, WebDAV configured in-app).
-  custom.gaming.retroarch = true;
 
   wayland.windowManager.hyprland.extraConfig = ''
     hl.workspace_rule({ workspace = "1", monitor = "DP-3" })

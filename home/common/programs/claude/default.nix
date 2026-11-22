@@ -10,21 +10,13 @@
     ./synthetic.nix
   ];
 
-  # Shared UI-scale knob for the Electron AI desktop apps (Claude Desktop, T3 Code).
+  # Shared UI-scale knob for the Electron AI desktop apps (Claude Desktop).
   # Set per-host (e.g. konishi's 4K@1x monitors want ~"1.5"); null = native scale.
   options.custom.aiApps.deviceScaleFactor = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
     example = "1.5";
-    description = "--force-device-scale-factor value for Claude Desktop and T3 Code.";
-  };
-
-  # OpenWhispr's GPU-accelerated local Whisper transcription (NVIDIA hosts
-  # only). Adds ~1GiB of CUDA runtime to the closure, so opt-in per host.
-  options.custom.aiApps.cudaAcceleration = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = "Make CUDA available to OpenWhispr's GPU whisper-server sidecar.";
+    description = "--force-device-scale-factor value for Claude Desktop.";
   };
 
   # ~/.claude/settings.json stays unmanaged: Claude Code rewrites it itself

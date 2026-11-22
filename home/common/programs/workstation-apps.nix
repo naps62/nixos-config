@@ -12,7 +12,6 @@
     remmina
     slack
     signal-desktop
-    zoom-us
     bun
   ];
 }

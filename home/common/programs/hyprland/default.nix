@@ -180,7 +180,6 @@ in
 
   imports = [
     ./cursor.nix
-    ./kbptr.nix
     ./shell.nix
     ./switching.nix
     ./text-scale.nix

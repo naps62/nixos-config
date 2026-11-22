@@ -10,7 +10,7 @@
 #   * boot never hangs — nothing connects to the server at boot; only the
 #     lightweight .automount unit is installed (noauto + x-systemd.automount).
 #   * it mounts on first access — when something touches the mount point (e.g.
-#     RetroArch reading its save dir), systemd performs the real CIFS mount.
+#     opening a file under /mnt/media), systemd performs the real CIFS mount.
 #   * it's VPN-safe — a short mount-timeout means an access while the VPN is
 #     down fails fast instead of blocking, and the automount re-arms so the next
 #     access retries. Once wg-home is up, the next access succeeds. An idle
@@ -36,14 +36,14 @@ in
           };
           share = lib.mkOption {
             type = lib.types.str;
-            description = "Share name on the server, e.g. \"retroarch\".";
+            description = "Share name on the server, e.g. \"media\".";
           };
           mountPoint = lib.mkOption {
             type = lib.types.str;
             # MUST NOT live under $HOME: starship stats every entry of the
             # home dir, so a mount point there triggers the automount on every
             # prompt and blocks for mount-timeout while the VPN is down.
-            description = "Local mount point outside $HOME, e.g. \"/mnt/retroarch\".";
+            description = "Local mount point outside $HOME, e.g. \"/mnt/media\".";
           };
           user = lib.mkOption {
             type = lib.types.str;

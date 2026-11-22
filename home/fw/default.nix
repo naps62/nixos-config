@@ -17,7 +17,6 @@
     ../common/features/localsend.nix
     ../common/programs/3d.nix
     ../common/programs/slicer.nix
-    ../common/programs/godot.nix
     ../common/programs/gaming
     ./monitors.nix
   ];
@@ -42,5 +41,4 @@
   };
 
   custom.gaming.moonlight = true;
-  custom.gaming.retroarch = true;
 }

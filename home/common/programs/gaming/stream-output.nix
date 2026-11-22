@@ -325,7 +325,6 @@ in
       hl.window_rule({ match = { title = "Steam.Big.Picture.Mode" }, workspace = ${ws}, fullscreen = true })
       hl.window_rule({ match = { class = "heroic" }, workspace = ${ws}, tile = true })
       -- Exact app_id, or the window flashes on the active workspace first.
-      hl.window_rule({ match = { class = "com.libretro.RetroArch" }, workspace = "${cfg.workspace} silent", fullscreen = true })
 
       hl.bind("SUPER + 0", hl.dsp.focus({ workspace = ${ws} }))
       hl.bind("SUPER + SHIFT + 0", hl.dsp.window.move({ workspace = ${ws} }))

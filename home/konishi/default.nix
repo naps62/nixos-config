@@ -15,7 +15,6 @@
     ../common/programs/gpg.nix
     ../common/programs/3d.nix
     ../common/programs/slicer.nix
-    ../common/programs/godot.nix
     ../common/programs/gaming
     ../common/features/xdg.nix
     ../common/features/downloads-cleanup.nix
@@ -50,7 +49,6 @@
   custom.gaming = {
     enable = true;
     nvidia = true;
-    retroarch = true;
     moonlight = true;
     tvApps = true;
     # This box is the Sunshine host: let a connecting Moonlight client unlock
@@ -66,9 +64,6 @@
 
   # 4K@1x monitors render the Electron AI apps tiny; scale their UI up. Tune to taste.
   custom.aiApps.deviceScaleFactor = "1.5";
-
-  # RTX 4060 is present — let OpenWhispr use it for local transcription.
-  custom.aiApps.cudaAcceleration = true;
 
   wayland.windowManager.hyprland.extraConfig = ''
     hl.on("hyprland.start", function()
