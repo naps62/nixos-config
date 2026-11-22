@@ -1,6 +1,7 @@
 {
   inputs,
   pkgs,
+  site,
   ...
 }:
 {
@@ -19,18 +20,9 @@
 
   # NAS media share — reachable only over the wg-home VPN. Lazy automount, so it
   # never blocks boot and (re)mounts on first access once the VPN is up.
-  custom.smbMounts = [
-    {
-      server = "10.6.10.45";
-      share = "media";
-      mountPoint = "/mnt/media";
-    }
-    {
-      # yolo VM's /home/naps62 (share defined in hosts/yolo/default.nix).
-      server = "10.7.10.2";
-      share = "home";
-      mountPoint = "/mnt/yolo";
-    }
+  custom.smbMounts = with site.shares; [
+    media
+    yolo
   ];
 
   boot.kernelParams = [
@@ -38,7 +30,7 @@
     "i915.enable_psr=0"
   ];
 
-  users.users.naps62.extraGroups = [ "video" ];
+  users.users.${site.user}.extraGroups = [ "video" ];
 
   # IPU6 webcam (Dell XPS 9320, Alder Lake, ov01a10 sensor).
   # Uses Intel's hardware ISP via the official hardware.ipu6 module: the

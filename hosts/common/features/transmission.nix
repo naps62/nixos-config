@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, site, ... }:
 {
   services.transmission = {
     enable = true;
@@ -13,5 +13,5 @@
     };
   };
 
-  users.users.naps62.extraGroups = [ "transmission" ];
+  users.users.${site.user}.extraGroups = [ "transmission" ];
 }

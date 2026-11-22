@@ -38,7 +38,6 @@
     hourlog.enable = true;
     weekReview.enable = true;
   };
-  programs.nh.flake = "/home/naps62/tea/nixos-config";
 
   # Idle lock and dpms-off blank the virtual output: Sunshine then captures a
   # flat frame and Moonlight goes black, with no console to unlock from.

@@ -1,8 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, site, ... }:
 {
   programs.zsh.enable = true;
 
-  users.users.naps62 = {
+  users.users.${site.user} = {
     isNormalUser = true;
     description = "Miguel Palhas";
     extraGroups = [

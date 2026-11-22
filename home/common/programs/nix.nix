@@ -2,6 +2,7 @@
   lib,
   pkgs,
   inputs,
+  host,
   ...
 }:
 {
@@ -18,9 +19,8 @@
   # `flake` sets NH_FLAKE so `nh home switch` finds this repo without --flake.
   programs.nh = {
     enable = true;
-    # mkDefault: hosts whose clone lives elsewhere (yolo, under ~/tea) override
-    # this with a plain assignment.
-    flake = lib.mkDefault "/home/naps62/projects/nixos-config";
+    # Per host, from lib/site.nix.
+    flake = host.flakePath;
   };
 
   home.packages = with pkgs; [

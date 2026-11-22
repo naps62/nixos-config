@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, site, ... }:
 {
   environment.systemPackages = with pkgs; [
     wl-clipboard
@@ -15,7 +15,7 @@
   # that chgrps those files to `video`; without both the rule and the group,
   # brightness keys pop the OSD but change nothing.
   services.udev.packages = [ pkgs.swayosd ];
-  users.users.naps62.extraGroups = [ "video" ];
+  users.users.${site.user}.extraGroups = [ "video" ];
 
   # GTK/GNOME services still useful on Wayland
   programs.dconf.enable = true;

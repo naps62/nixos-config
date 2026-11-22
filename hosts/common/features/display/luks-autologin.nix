@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, site, ... }:
 # The LUKS passphrase is the login. NEVER enable without full-disk encryption:
 # power-on would land on an open desktop. gnome-keyring unlocks only if its
 # password equals the LUKS passphrase; otherwise it asks once per boot.
@@ -19,7 +19,7 @@ in
     services.displayManager = {
       autoLogin = {
         enable = true;
-        user = "naps62";
+        user = site.user;
       };
       defaultSession = lib.mkDefault "hyprland";
     };

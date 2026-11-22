@@ -1,4 +1,4 @@
-_:
+{ site, ... }:
 {
   programs.ssh = {
     enable = true;
@@ -28,7 +28,7 @@ _:
       };
 
       "yolo" = {
-        HostName = "10.7.10.2";
+        HostName = site.yolo.address;
         RemoteForward = [
           {
             bind.port = 9222;

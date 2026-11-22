@@ -23,17 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
-      # Evaluate each config's toplevel/activation drvPath. This exercises the
-      # full module system, but does NOT build the toplevels.
+      # The flake's `checks` hold every host's system toplevel and home
+      # activation package (hosts come from lib/site.nix). --no-build evaluates
+      # them, which exercises the full module system without building.
       - name: Evaluate NixOS + home configs
-        run: |
-          set -euo pipefail
-          for h in arrakis fw konishi; do
-            echo "== nixos/$h =="
-            nix eval --raw ".#nixosConfigurations.$h.config.system.build.toplevel.drvPath"; echo
-            echo "== home/naps62@$h =="
-            nix eval --raw ".#homeConfigurations.\"naps62@$h\".activationPackage.drvPath"; echo
-          done
+        run: nix flake check --no-build
 
   lint:
     runs-on: ubuntu-latest

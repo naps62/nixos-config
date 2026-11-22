@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  site,
   ...
 }:
 {
@@ -26,7 +27,7 @@
   };
 
   home = {
-    username = lib.mkDefault "naps62";
+    username = lib.mkDefault site.user;
     homeDirectory = lib.mkDefault "/home/${config.home.username}";
     stateVersion = lib.mkDefault "24.05";
     sessionPath = [ "$HOME/.local/bin" ];

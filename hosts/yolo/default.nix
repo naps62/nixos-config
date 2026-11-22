@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  site,
   ...
 }:
 {
@@ -49,9 +50,6 @@
   # that would have provided git — so neither rebuild works.
   environment.systemPackages = [ pkgs.git ];
 
-  # This clone lives under ~/tea, not the ~/projects path global/nix.nix assumes.
-  programs.nh.flake = "/home/naps62/tea/nixos-config";
-
   services = {
     # Lets the Proxmox host drive clean shutdowns/reboots and report the guest's
     # IP. The qemu-guest profile in hardware-configuration.nix only sets up the
@@ -62,7 +60,7 @@
     # at ~/yolo). Guest auth — the home dir holds SSH keys and credentials, so
     # the only guard is `hosts allow` limiting clients to the wireguard subnet
     # (desktops connect from wg addresses, 10.10.*).
-    # Clients address this VM as 10.7.10.2; keep that DHCP lease reserved.
+    # Clients address this VM as site.yolo.address; keep that DHCP lease reserved.
     samba = {
       enable = true;
       openFirewall = true;
@@ -73,10 +71,10 @@
           "hosts deny" = "ALL";
         };
         home = {
-          path = "/home/naps62";
+          path = site.home;
           "read only" = "no";
           "guest ok" = "yes";
-          "force user" = "naps62";
+          "force user" = site.user;
           "force group" = "users";
         };
       };
@@ -88,7 +86,7 @@
     displayManager = {
       autoLogin = {
         enable = true;
-        user = "naps62";
+        inherit (site) user;
       };
       defaultSession = "hyprland";
     };

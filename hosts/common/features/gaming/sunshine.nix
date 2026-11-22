@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  site,
   ...
 }:
 # Sunshine — self-hosted game-stream host for Moonlight clients (the NVIDIA
@@ -96,7 +97,7 @@ in
   # hardware.uinput (pulled in by services.sunshine) makes /dev/uinput
   # root:uinput 0660 and adds nobody to the group, so sunshine's virtual mouse
   # and keyboard die with "Permission denied" and the stream takes no input.
-  config.users.groups.uinput.members = [ "naps62" ];
+  config.users.groups.uinput.members = [ site.user ];
 
   # DualSense/DualShock emulation. Sunshine presents a *real* PS5 HID (touchpad,
   # motion, LEDs, rumble) via /dev/uhid, not plain uinput — a uinput pad can't

@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  host,
   ...
 }:
 # The user services this box exists to run. claude-rc lives in
@@ -29,7 +30,7 @@ in
   # One endpoint for every repo this config pins.
   services.nixAutodeploy = {
     enable = true;
-    flake = "/home/naps62/tea/nixos-config";
+    flake = host.flakePath;
     environmentFile = "%h/.config/nix-autodeploy/env";
     repos = {
       "yolo/rev".input = "rev";

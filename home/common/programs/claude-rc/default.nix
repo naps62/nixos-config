@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, site, ... }:
 # Claude Code Remote Control servers, one per project listed in
 # ~/.config/claude-rc/projects. `claude-rc add <path>` edits the list, and a
 # path unit reconciles the running instances whenever it changes.
@@ -8,7 +8,7 @@
 let
   # A user unit gets almost no PATH by default; these are the profile dirs the
   # original units got for free from the system PATH on Ubuntu.
-  toolPath = "%h/.local/bin:%h/.nix-profile/bin:/etc/profiles/per-user/naps62/bin:/run/current-system/sw/bin";
+  toolPath = "%h/.local/bin:%h/.nix-profile/bin:/etc/profiles/per-user/${site.user}/bin:/run/current-system/sw/bin";
 
   # runtimeInputs is prepended to PATH, not a replacement, so `claude` still
   # resolves from the unit's own PATH.

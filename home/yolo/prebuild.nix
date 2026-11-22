@@ -1,20 +1,19 @@
-{ lib, pkgs, ... }:
-# Fills hosts/yolo/binary-cache.nix with arrakis, fw and konishi builds whenever
-# nixos-config main moves. A user unit: slicer, rev and agent-skills are
+{ lib, pkgs, site, ... }:
+# Fills hosts/yolo/binary-cache.nix with builds of every host marked `prebuild`
+# in lib/site.nix, whenever nixos-config main moves. A user unit: slicer, rev and agent-skills are
 # private, and only this user's git credential helper (tea) can fetch them.
 let
-  repo = "https://git.naps.pt/naps62/nixos-config";
+  inherit (site) repo;
   roots = "/nix/var/nix/gcroots/binary-cache";
 
   # out-link name -> flake attribute
-  targets = {
-    arrakis-home = ''homeConfigurations."naps62@arrakis".activationPackage'';
-    fw-home = ''homeConfigurations."naps62@fw".activationPackage'';
-    konishi-home = ''homeConfigurations."naps62@konishi".activationPackage'';
-    arrakis-system = "nixosConfigurations.arrakis.config.system.build.toplevel";
-    fw-system = "nixosConfigurations.fw.config.system.build.toplevel";
-    konishi-system = "nixosConfigurations.konishi.config.system.build.toplevel";
-  };
+  targets = lib.concatMapAttrs (
+    name: h:
+    lib.optionalAttrs (h.prebuild or site.hostDefaults.prebuild) {
+      "${name}-home" = ''homeConfigurations."${site.user}@${name}".activationPackage'';
+      "${name}-system" = "nixosConfigurations.${name}.config.system.build.toplevel";
+    }
+  ) site.hosts;
 
   prebuild = pkgs.writeShellApplication {
     name = "nix-prebuild";
@@ -46,7 +45,7 @@ let
 in
 {
   systemd.user.services.nix-prebuild = {
-    Unit.Description = "Pre-build arrakis, fw and konishi from nixos-config main for the binary cache";
+    Unit.Description = "Pre-build the other hosts from nixos-config main for the binary cache";
     Service = {
       Type = "oneshot";
       ExecStart = lib.getExe prebuild;

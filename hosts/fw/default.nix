@@ -1,5 +1,6 @@
 {
   inputs,
+  site,
   ...
 }:
 {
@@ -21,20 +22,12 @@
   custom.luksAutoLogin.enable = true;
 
   # Same NAS and yolo shares as arrakis, over the wg-home VPN.
-  custom.smbMounts = [
-    {
-      server = "10.6.10.45";
-      share = "media";
-      mountPoint = "/mnt/media";
-    }
-    {
-      server = "10.7.10.2";
-      share = "home";
-      mountPoint = "/mnt/yolo";
-    }
+  custom.smbMounts = with site.shares; [
+    media
+    yolo
   ];
 
-  users.users.naps62.extraGroups = [ "video" ];
+  users.users.${site.user}.extraGroups = [ "video" ];
 
   # Lid closed: suspend, then hibernate after 2h so a forgotten laptop never
   # drains flat. Needs the LUKS swap partition from disko.nix, at least as big

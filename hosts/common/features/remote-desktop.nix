@@ -1,4 +1,4 @@
-_:
+{ site, ... }:
 # Sunshine as a remote desktop. Same wlr-screencopy capture as
 # features/gaming/sunshine.nix, minus its NVIDIA workarounds: no cudaSupport
 # (virtio-gpu has no NVENC, so this software-encodes) and no uhid rule.
@@ -14,7 +14,7 @@ _:
   # hardware.uinput (pulled in by services.sunshine) makes /dev/uinput
   # root:uinput 0660 and adds nobody to the group, so sunshine's virtual mouse
   # and keyboard die with "Permission denied" and the stream takes no input.
-  users.groups.uinput.members = [ "naps62" ];
+  users.groups.uinput.members = [ site.user ];
 
   services.sunshine = {
     enable = true;
@@ -47,7 +47,7 @@ _:
       # Bare comma-separated, NOT a JSON array: sunshine splits this on commas
       # and never strips brackets or quotes, so "[...]" makes every entry fail
       # its starts_with("https://") check.
-      csrf_allowed_origins = "https://10.7.250.1:47990,https://10.7.10.2:47990";
+      csrf_allowed_origins = "https://10.7.250.1:47990,https://${site.yolo.address}:47990";
 
       # At the default 20, sunshine's FEC mangles large frames and moonlight
       # draws horizontal bands over an otherwise-fine stream — no error on

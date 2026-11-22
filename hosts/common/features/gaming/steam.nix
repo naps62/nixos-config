@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, site, ... }:
 let
   # The Steam client's "Switch to Desktop" runs `steamos-session-select`, which
   # neither Jovian's FHS env nor SteamOS-less NixOS provides (Jovian only ships
@@ -19,7 +19,7 @@ let
   heroicShim = pkgs.writeShellScriptBin "heroic" ''
     exec ${pkgs.systemd}/bin/systemd-run --user --quiet --collect --wait --pipe \
       --setenv=DISPLAY --setenv=WAYLAND_DISPLAY --setenv=XDG_SESSION_TYPE \
-      /home/naps62/.nix-profile/bin/heroic "$@"
+      ${site.home}/.nix-profile/bin/heroic "$@"
   '';
 in
 {
@@ -53,6 +53,6 @@ in
   # Heroic's "Add to Steam" hardcodes /usr/bin/heroic as the shortcut target,
   # which doesn't exist on NixOS. Heroic itself comes from home-manager.
   systemd.tmpfiles.rules = [
-    "L+ /usr/bin/heroic - - - - /home/naps62/.nix-profile/bin/heroic"
+    "L+ /usr/bin/heroic - - - - ${site.home}/.nix-profile/bin/heroic"
   ];
 }

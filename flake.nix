@@ -124,47 +124,65 @@
         }
       );
 
-      x86 = pkgsFor.x86_64-linux;
+      site = import ./lib/site.nix;
+      hosts = nixpkgs.lib.mapAttrs (name: h: site.hostDefaults // h // { inherit name; }) site.hosts;
 
       mkNixOS =
-        name:
+        host:
         nixpkgs.lib.nixosSystem {
           modules = [
-            ./hosts/${name}
+            ./hosts/${host.name}
           ];
           specialArgs = {
-            inherit inputs outputs;
+            inherit
+              inputs
+              outputs
+              site
+              host
+              ;
           };
         };
 
       mkHome =
-        name: pkgs:
+        host:
         home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+          pkgs = pkgsFor.${host.system};
           modules = [
-            ./home/${name}
+            ./home/${host.name}
           ];
           extraSpecialArgs = {
-            inherit inputs outputs self;
+            inherit
+              inputs
+              outputs
+              self
+              site
+              host
+              ;
           };
         };
     in
     {
-      nixosConfigurations = {
-        arrakis = mkNixOS "arrakis";
-        fw = mkNixOS "fw";
-        konishi = mkNixOS "konishi";
-        yolo = mkNixOS "yolo";
-      };
+      # Both sets come from the host table in lib/site.nix.
+      nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixOS) hosts;
 
       # Named "<user>@<host>" so `nh home switch` auto-detects them
       # (nh home tries "$USER@$(hostname)", not the bare hostname).
-      homeConfigurations = {
-        "naps62@arrakis" = mkHome "arrakis" x86;
-        "naps62@fw" = mkHome "fw" x86;
-        "naps62@konishi" = mkHome "konishi" x86;
-        "naps62@yolo" = mkHome "yolo" x86;
-      };
+      homeConfigurations = nixpkgs.lib.mapAttrs' (
+        name: host: nixpkgs.lib.nameValuePair "${site.user}@${name}" (mkHome host)
+      ) hosts;
+
+      # `nix flake check --no-build` evaluates every host's system and home
+      # config; CI runs exactly that.
+      checks = nixpkgs.lib.genAttrs (import systems) (
+        system:
+        nixpkgs.lib.concatMapAttrs (
+          name: host:
+          nixpkgs.lib.optionalAttrs (host.system == system) {
+            "${name}-system" = self.nixosConfigurations.${name}.config.system.build.toplevel;
+            "${name}-home" = self.homeConfigurations."${site.user}@${name}".activationPackage;
+          }
+        ) hosts
+      );
 
       devShells =
         let

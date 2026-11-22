@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  site,
   ...
 }:
 # Lazy, VPN-friendly SMB/CIFS automounts.
@@ -47,7 +48,7 @@ in
           };
           user = lib.mkOption {
             type = lib.types.str;
-            default = "naps62";
+            default = site.user;
             description = "Local owner of the mounted files (CIFS uid/gid).";
           };
           automount = lib.mkOption {

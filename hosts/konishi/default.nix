@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  site,
   ...
 }:
 {
@@ -40,21 +41,13 @@
   # NAS media share and yolo VM — reachable only over the wg-home VPN. Not
   # automounted here: anything touching /mnt blocked the session while the VPN
   # was down. Connect the VPN, then `sudo mount /mnt/media` (or /mnt/yolo).
-  custom.smbMounts = [
-    {
-      server = "10.6.10.45";
-      share = "media";
-      mountPoint = "/mnt/media";
-      automount = false;
-    }
-    {
-      # yolo VM's /home/naps62 (share defined in hosts/yolo/default.nix).
-      server = "10.7.10.2";
-      share = "home";
-      mountPoint = "/mnt/yolo";
-      automount = false;
-    }
-  ];
+  custom.smbMounts = map (share: share // { automount = false; }) (
+    with site.shares;
+    [
+      media
+      yolo
+    ]
+  );
 
   # Arm Wake-on-LAN (magic packet) on the Intel igc NIC and re-apply it on every
   # boot — the driver resets WoL state otherwise. Lets Moonlight wake this box
@@ -93,8 +86,8 @@
       "global_prep_cmd="
       + builtins.toJSON [
         {
-          do = "/home/naps62/.nix-profile/bin/sunshine-stream do";
-          undo = "/home/naps62/.nix-profile/bin/sunshine-stream undo";
+          do = "${site.home}/.nix-profile/bin/sunshine-stream do";
+          undo = "${site.home}/.nix-profile/bin/sunshine-stream undo";
         }
       ]
     )

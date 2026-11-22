@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  site,
   ...
 }:
 # SteamOS-style gaming mode: the "Steam" session in SDDM, with Plasma
@@ -73,7 +74,7 @@ in
   config = {
     jovian.steam = {
       enable = true;
-      user = "naps62";
+      inherit (site) user;
     };
 
     # Jovian's autoStart hard-codes this; autologin and relogin follow it.
