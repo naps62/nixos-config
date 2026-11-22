@@ -5,19 +5,13 @@
 }:
 {
   imports = [
-    ../common/programs/default.nix
-    ../common/programs/ai-gui.nix
-    ../common/programs/desktop
-    ../common/programs/hyprland
-    ../common/programs/kitty
-    ../common/programs/gpg.nix
+    ../common/profiles/desktop.nix
     ../common/programs/rev
     ../common/programs/nix-autodeploy
-    ../common/features/xdg.nix
+    ../common/programs/claude-rc
     ./monitors.nix
     ./prebuild.nix
     ./services.nix
-    ../common/programs/claude-rc
     ./ssh.nix
   ];
 

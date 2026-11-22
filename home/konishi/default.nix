@@ -3,22 +3,8 @@
 }:
 {
   imports = [
-    ../common/programs/default.nix
-    ../common/programs/desktop
-    ../common/programs/workstation-apps.nix
-    ../common/programs/editors.nix
-    ../common/programs/dev-workstation.nix
-    ../common/programs/ai-gui.nix
+    ../common/profiles/workstation.nix
     ../common/programs/claude-rc
-    ../common/programs/hyprland
-    ../common/programs/kitty
-    ../common/programs/gpg.nix
-    ../common/programs/3d.nix
-    ../common/programs/slicer.nix
-    ../common/programs/gaming
-    ../common/features/xdg.nix
-    ../common/features/downloads-cleanup.nix
-    ../common/features/localsend.nix
     ./monitors.nix
   ];
 

@@ -6,34 +6,11 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../common/global
-    ../common/features/user.nix
-    ../common/features/networking.nix
-    ../common/features/iwd.nix
-    ../common/features/localsend.nix
+    ../common/profiles/workstation.nix
+    ../common/profiles/gaming.nix
     ../common/features/gpu/nvidia.nix
-    ../common/features/display
     ../common/features/display/plasma.nix
-    ../common/features/pipewire.nix
-    ../common/features/docker.nix
-    ../common/features/fonts.nix
-    ../common/features/kdeconnect.nix
-    ../common/features/nix-ld.nix
-    ../common/features/bluetooth.nix
-    ../common/features/ledger.nix
-    ../common/features/wine.nix
-    ../common/features/gaming
-    ../common/features/gaming/gaming-mode.nix
-    ../common/features/gaming/session-watch.nix
-    ../common/features/appimage.nix
-    ../common/features/flatpak.nix
-    ../common/features/smb-mounts.nix
-    ../common/features/transmission.nix
-    ../common/features/yolo-cache.nix
-    ../common/features/udisks.nix
-    ../common/features/home
     ../common/features/ha-agent.nix
-    ../common/features/fast-boot.nix
   ];
 
   networking.hostName = "konishi";

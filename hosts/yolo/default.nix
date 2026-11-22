@@ -7,19 +7,8 @@
   imports = [
     ./hardware-configuration.nix
     ./binary-cache.nix
-    ../common/global
-    ../common/features/user.nix
-    ../common/features/networking.nix
-    ../common/features/display
-    ../common/features/pipewire.nix
+    ../common/profiles/base.nix
     ../common/features/remote-desktop.nix
-    ../common/features/docker.nix
-    ../common/features/fonts.nix
-    ../common/features/kdeconnect.nix
-    ../common/features/nix-ld.nix
-    ../common/features/appimage.nix
-    ../common/features/transmission.nix
-    ../common/features/home
   ];
 
   # Hypervisor-side settings this host depends on are in ./PROXMOX.md —
