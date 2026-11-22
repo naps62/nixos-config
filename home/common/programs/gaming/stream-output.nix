@@ -19,8 +19,8 @@ let
   cfg = config.custom.gaming.streamOutput;
   lockCfg = config.custom.gaming;
   hyprCfg = config.custom.hyprland;
+  cursorSize = config.custom.theme.cursor.size;
   lockBin = "${config.home.profileDirectory}/bin/sunshine-session-lock";
-
 
   sunshine-stream = pkgs.writeShellApplication {
     name = "sunshine-stream";
@@ -71,7 +71,7 @@ let
         local h
         h=$(hyprctl monitors -j | jq -r --arg o "$out" '.[] | select(.name == $o) | .height') || true
         [ -n "$h" ] || return 0
-        local size=$(( ${toString hyprCfg.cursorSize} * h / ${toString cfg.nativeHeight} ))
+        local size=$(( ${toString cursorSize} * h / ${toString cfg.nativeHeight} ))
         [ "$size" -ge 24 ] || size=24
         set_cursor "$size"
       }
@@ -116,7 +116,7 @@ let
         fi
         hl_eval "hl.dispatch(hl.dsp.focus({ workspace = \"$ws\" }))"
         warp_to "$target"
-        if [ "$target" = "$out" ]; then stream_cursor; else set_cursor ${toString hyprCfg.cursorSize}; fi
+        if [ "$target" = "$out" ]; then stream_cursor; else set_cursor ${toString cursorSize}; fi
       }
 
       case "''${1:-}" in
@@ -149,7 +149,7 @@ let
           # Removing the output hands its workspaces to a real screen; the game
           # keeps running there.
           if has_output; then hyprctl output remove "$out" || true; fi
-          set_cursor ${toString hyprCfg.cursorSize}
+          set_cursor ${toString cursorSize}
           set_virtual_input true
           rm -f "$pad_mode"
           ${lib.optionalString lockCfg.sunshineSessionLock "${lockBin} lock || true"}

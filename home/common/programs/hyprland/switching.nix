@@ -23,8 +23,7 @@ let
       "0-unstable-${builtins.substring 0 4 d}-${builtins.substring 4 2 d}-${builtins.substring 6 2 d}";
     src = inputs.hyprspace;
   };
-  palette = import ../../theme/palette.nix;
-  c = palette.mocha;
+  inherit (config.custom.theme) palette;
 
   flavourFile = "${config.xdg.stateHome}/qs-switcher/flavour";
 
@@ -39,15 +38,13 @@ let
 
   # The switcher watches flavourFile; the overview is a Hyprland plugin, so its
   # colours are pushed straight into the running config.
-  switchTo = flavour: ''
-    mkdir -p "$(dirname ${flavourFile})"
-    echo ${flavour} > ${flavourFile}
-    ${pkgs.hyprland}/bin/hyprctl eval ${
-      lib.escapeShellArg "hl.config({ plugin = { overview = { ${
-        builtins.replaceStrings [ "\n" ] [ " " ] (overviewColors palette.${flavour})
-      } } } })"
-    } >/dev/null 2>&1 || true
-  '';
+  switchTo =
+    { flavour, colors, ... }:
+    ''
+      mkdir -p "$(dirname ${flavourFile})"
+      echo ${flavour} > ${flavourFile}
+      ${pkgs.hyprland}/bin/hyprctl eval ${lib.escapeShellArg "hl.config({ plugin = { overview = { ${builtins.replaceStrings [ "\n" ] [ " " ] (overviewColors colors)} } } })"} >/dev/null 2>&1 || true
+    '';
 
   qs = "${pkgs.quickshell}/bin/qs";
 in
@@ -73,10 +70,7 @@ in
       "quickshell/switcher/Expose.qml".source = ./switcher/Expose.qml;
     };
 
-  services.darkman = {
-    darkModeScripts.switcher = switchTo "mocha";
-    lightModeScripts.switcher = switchTo "latte";
-  };
+  custom.theme.onSwitch.switcher = switchTo;
 
   # darkman writes this on start; this covers the first login before it does.
   home.activation.switcherFlavour = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -102,7 +96,7 @@ in
       hl.config({
         plugin = {
           overview = {
-            ${overviewColors c}
+            ${overviewColors config.custom.theme.colors.dark}
             panelBorderWidth = 2,
             workspaceBorderSize = 2,
             centerAligned = true,

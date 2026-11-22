@@ -8,7 +8,7 @@
 }:
 let
   inherit (config.custom.hyprland) scaled;
-  c = (import ../../theme/palette.nix).mocha;
+  c = config.custom.theme.colors.fixed;
 
   tuis = {
     impala = {

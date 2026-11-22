@@ -22,10 +22,10 @@
   # flipping it on compiles Blender, OpenUSD, OpenSubdiv and OpenImageDenoise.
   custom.blender.cuda = false;
 
+  custom.theme.cursor.size = 42;
   custom.hyprland = {
     # 600px hot edge centred on the 3840px-wide DP-1.
     overviewEdgeMargin = 1620;
-    cursorSize = 42;
     # The screen actually shared in every call; skips the xdph picker entirely.
     shareOutput = "DP-1";
     # 4K at scale 1: GTK, Qt, swaync and walker text. See hyprland/text-scale.nix.

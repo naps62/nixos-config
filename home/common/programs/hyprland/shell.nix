@@ -8,8 +8,8 @@
 let
   inherit (config.custom.hyprland) scaled;
   tui = config.custom.hyprland.tuiCommands;
-  palette = import ../../theme/palette.nix;
-  c = palette.mocha;
+  theme = config.custom.theme;
+  c = theme.colors.dark;
   px = n: "${toString (scaled n)}px";
 
   # GTK only applies prefers-color-scheme to gtk.css, not to the stylesheets
@@ -19,10 +19,6 @@ let
   names = builtins.attrNames c;
   themeRoot = f: ":root {\n" + lib.concatMapStrings (n: "  --${n}: #${f.${n}};\n") names + "}\n";
   varsify = builtins.replaceStrings (map (n: "#${c.${n}}") names) (map (n: "var(--${n})") names);
-  flavours = [
-    "mocha"
-    "latte"
-  ];
 
   # Shaped like the Hyprland windows: 2px mauve border, 10px corners,
   # translucent so Hyprland's blur shows through.
@@ -288,8 +284,14 @@ let
     esac
   '';
   hotZone = name: command: [
-    [ "enter" "${hotDwell} enter ${name} ${command}" ]
-    [ "leave" "${hotDwell} leave ${name}" ]
+    [
+      "enter"
+      "${hotDwell} enter ${name} ${command}"
+    ]
+    [
+      "leave"
+      "${hotDwell} leave ${name}"
+    ]
   ];
   overviewMargin = config.custom.hyprland.overviewEdgeMargin;
   hyprctl = "${pkgs.hyprland}/bin/hyprctl";
@@ -316,16 +318,6 @@ let
   # The previous generation managed themes/catppuccin as a real directory;
   # an empty leftover would make ln put the link inside it.
   dropOldThemeDir = "[ -d ${cfgDir}/walker/themes/catppuccin ] && [ ! -L ${cfgDir}/walker/themes/catppuccin ] && rmdir ${cfgDir}/walker/themes/catppuccin || true";
-  # Walker only restarts when the flavour changed; at login it is usually
-  # already right, and a restart delays the launcher by seconds.
-  switchTo = flavour: ''
-    ${dropOldThemeDir}
-    [ "$(readlink ${cfgDir}/walker/themes/catppuccin)" = ${cfgDir}/walker/themes/catppuccin-${flavour} ] || changed=1
-    ln -sfn ${cfgDir}/walker/themes/catppuccin-${flavour} ${cfgDir}/walker/themes/catppuccin
-    ln -sfn ${cfgDir}/swaync/style-${flavour}.css ${cfgDir}/swaync/style.css
-    ${pkgs.swaynotificationcenter}/bin/swaync-client --reload-css || true
-    [ -z "''${changed:-}" ] || ${pkgs.systemd}/bin/systemctl --user try-restart walker.service || true
-  '';
 in
 {
   # Launcher (SUPER+space) and the dmenu for the screenshot picker. Walker is
@@ -510,21 +502,39 @@ in
   };
 
   xdg.configFile = lib.mergeAttrsList (
-    map (f: {
-      "walker/themes/catppuccin-${f}/style.css".text = themeRoot palette.${f} + walkerCss;
-      "swaync/style-${f}.css".text = themeRoot palette.${f} + swayncCss;
-    }) flavours
+    map
+      (
+        m:
+        let
+          f = theme.flavour.${m};
+        in
+        {
+          "walker/themes/catppuccin-${f}/style.css".text = themeRoot theme.colors.${m} + walkerCss;
+          "swaync/style-${f}.css".text = themeRoot theme.colors.${m} + swayncCss;
+        }
+      )
+      [
+        "dark"
+        "light"
+      ]
   );
 
-  services.darkman = {
-    darkModeScripts.launcher-notifications = switchTo "mocha";
-    lightModeScripts.launcher-notifications = switchTo "latte";
+  custom.theme.links = {
+    # Only restart on a real change; at login it is usually already right,
+    # and a restart delays the launcher by seconds.
+    walker = {
+      path = "${cfgDir}/walker/themes/catppuccin";
+      dark = "${cfgDir}/walker/themes/catppuccin-${theme.flavour.dark}";
+      light = "${cfgDir}/walker/themes/catppuccin-${theme.flavour.light}";
+      setup = dropOldThemeDir;
+      reload = "${pkgs.systemd}/bin/systemctl --user try-restart walker.service || true";
+      reloadOnlyIfChanged = true;
+    };
+    swaync = {
+      path = "${cfgDir}/swaync/style.css";
+      dark = "${cfgDir}/swaync/style-${theme.flavour.dark}.css";
+      light = "${cfgDir}/swaync/style-${theme.flavour.light}.css";
+      reload = "${pkgs.swaynotificationcenter}/bin/swaync-client --reload-css || true";
+    };
   };
-
-  # darkman sets these on start; this covers the first login before it does.
-  home.activation.catppuccinLinks = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    ${dropOldThemeDir}
-    [ -e ${cfgDir}/walker/themes/catppuccin ] || run ln -sfn ${cfgDir}/walker/themes/catppuccin-mocha ${cfgDir}/walker/themes/catppuccin
-    [ -e ${cfgDir}/swaync/style.css ] || run ln -sfn ${cfgDir}/swaync/style-mocha.css ${cfgDir}/swaync/style.css
-  '';
 }

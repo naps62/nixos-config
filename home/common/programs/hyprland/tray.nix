@@ -6,16 +6,9 @@
 }:
 let
   inherit (config.custom.hyprland) scaled;
-  palette = import ../../theme/palette.nix;
   px = n: "${toString (scaled n)}px";
   cfgDir = config.xdg.configHome;
-
-  # darkman points style.css at one of these and SIGUSR2 makes waybar reload
-  # it (which also hides the tray again).
-  switchTo = flavour: ''
-    ln -sfn ${cfgDir}/waybar/style-${flavour}.css ${cfgDir}/waybar/style.css
-    ${pkgs.systemd}/bin/systemctl --user kill --kill-whom=main --signal=SIGUSR2 waybar.service || true
-  '';
+  theme = config.custom.theme;
 
   # Same shape as walker and swaync: 2px mauve border, 10px corners,
   # translucent base so Hyprland's blur shows through.
@@ -78,21 +71,19 @@ in
   };
 
   xdg.configFile = lib.mergeAttrsList (
-    map (f: { "waybar/style-${f}.css".text = css palette.${f}; }) [
-      "mocha"
-      "latte"
+    map (m: { "waybar/style-${theme.flavour.${m}}.css".text = css theme.colors.${m}; }) [
+      "dark"
+      "light"
     ]
   );
 
-  services.darkman = {
-    darkModeScripts.tray = switchTo "mocha";
-    lightModeScripts.tray = switchTo "latte";
+  # SIGUSR2 makes waybar reload the stylesheet (which also hides the tray again).
+  custom.theme.links.tray = {
+    path = "${cfgDir}/waybar/style.css";
+    dark = "${cfgDir}/waybar/style-${theme.flavour.dark}.css";
+    light = "${cfgDir}/waybar/style-${theme.flavour.light}.css";
+    reload = "${pkgs.systemd}/bin/systemctl --user kill --kill-whom=main --signal=SIGUSR2 waybar.service || true";
   };
-
-  # darkman sets this on start; this covers the first login before it does.
-  home.activation.trayStyleLink = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    [ -e ${cfgDir}/waybar/style.css ] || run ln -sfn ${cfgDir}/waybar/style-mocha.css ${cfgDir}/waybar/style.css
-  '';
 
   home.packages = [
     (pkgs.writeShellScriptBin "tray-toggle" ''

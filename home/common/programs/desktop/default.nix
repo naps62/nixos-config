@@ -4,18 +4,19 @@
   ...
 }:
 let
-  theme = import ./theme.nix { inherit pkgs config; };
+  theme = config.custom.theme;
+  qtLink = "${config.xdg.stateHome}/qt-colors.conf";
   gtkTheme =
     variant:
     pkgs.catppuccin-gtk.override {
-      accents = [ "mauve" ];
+      accents = [ theme.accent ];
       inherit variant;
     };
   qtConf = ''
     [Appearance]
     style=Fusion
     custom_palette=true
-    color_scheme_path=${theme.qt.link}
+    color_scheme_path=${qtLink}
   '';
 in
 {
@@ -46,7 +47,7 @@ in
       dnsutils
 
       # darkman's day theme; the night one comes in through gtk.theme
-      (gtkTheme "latte")
+      (gtkTheme theme.flavour.light)
       catppuccin-qt5ct
     ];
   };
@@ -58,14 +59,14 @@ in
   gtk = {
     enable = true;
     theme = {
-      name = theme.gtk.dark;
-      package = gtkTheme "mocha";
+      name = theme.names.gtk.dark;
+      package = gtkTheme theme.flavour.dark;
     };
     iconTheme = {
-      name = theme.icons.dark;
+      name = theme.names.icons.dark;
       package = pkgs.catppuccin-papirus-folders.override {
-        flavor = "mocha";
-        accent = "mauve";
+        flavor = theme.flavour.dark;
+        inherit (theme) accent;
       };
     };
   };
@@ -76,5 +77,9 @@ in
   xdg.configFile = {
     "qt5ct/qt5ct.conf".text = qtConf;
     "qt6ct/qt6ct.conf".text = qtConf;
+  };
+  custom.theme.links.qt = {
+    path = qtLink;
+    inherit (theme.names.qt) dark light;
   };
 }

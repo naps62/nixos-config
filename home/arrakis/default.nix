@@ -7,7 +7,7 @@
     ./monitors.nix
   ];
 
-  custom.hyprland.cursorSize = 32;
+  custom.theme.cursor.size = 32;
   custom.hyprland.gdkScale = 1;
 
   # Fingerprint unlock for hyprlock — arrakis is the only host with a reader

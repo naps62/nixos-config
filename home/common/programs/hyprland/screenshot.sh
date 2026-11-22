@@ -1,7 +1,7 @@
 dir="$HOME/downloads/screenshots"
 
 # Catppuccin Mocha: dim the screen, clear selection, mauve border.
-slurp_style=(-b '#11111b99' -s '#00000000' -c '#cba6f7ff' -B '#cba6f733' -w 3 -F 'FiraCode Nerd Font')
+slurp_style=(-b '#@crust@99' -s '#00000000' -c '#@accent@ff' -B '#@accent@33' -w 3 -F 'FiraCode Nerd Font')
 
 # Entries are "<glyph>  <word>"; only the last word is used.
 menu() { walker --dmenu --placeholder "$1" --nohints --width 320 --maxheight 180 | awk '{print $NF}'; }

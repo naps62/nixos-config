@@ -11,7 +11,8 @@ let
     "${pkgs.swayosd}/bin/swayosd-client"
     + lib.optionalString (cfg.osdOutput != null) " --monitor ${cfg.osdOutput}";
 
-  c = (import ../../theme/palette.nix).mocha;
+  c = config.custom.theme.colors.fixed;
+  cursor = config.custom.theme.cursor;
 
   # xdph runs this instead of hyprland-share-picker (screencopy:custom_picker_binary).
   # The contract is just "print [SELECTION] to stdout"; a leading "r" grants a
@@ -66,7 +67,9 @@ let
       coreutils
       pkgs.hyprland
     ];
-    text = builtins.readFile ./screenshot.sh;
+    text = builtins.replaceStrings [ "@crust@" "@accent@" ] [ c.crust c.mauve ] (
+      builtins.readFile ./screenshot.sh
+    );
   };
 
   webcam = pkgs.writeShellScriptBin "webcam" ''
@@ -123,31 +126,6 @@ in
       default = 2;
       description = "GTK application scale factor for this host.";
     };
-    cursorSize = lib.mkOption {
-      type = lib.types.int;
-      default = 24;
-      description = "Cursor size for XCURSOR_SIZE and HYPRCURSOR_SIZE";
-    };
-    cursorPackage = lib.mkOption {
-      type = lib.types.nullOr lib.types.package;
-      default = null;
-      description = ''
-        Package providing cursorTheme.dark/light under share/icons. null uses
-        the Catppuccin Mocha and Latte cursors.
-      '';
-    };
-    cursorTheme = {
-      dark = lib.mkOption {
-        type = lib.types.str;
-        default = "catppuccin-mocha-dark-cursors";
-        description = "Cursor theme darkman selects in dark mode.";
-      };
-      light = lib.mkOption {
-        type = lib.types.str;
-        default = "catppuccin-latte-light-cursors";
-        description = "Cursor theme darkman selects in light mode.";
-      };
-    };
     verticalOutputs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -176,7 +154,6 @@ in
   };
 
   imports = [
-    ./cursor.nix
     ./shell.nix
     ./switching.nix
     ./text-scale.nix
@@ -331,9 +308,9 @@ in
 
         -- environment
         hl.env("GDK_SCALE", "${toString cfg.gdkScale}")
-        hl.env("XCURSOR_SIZE", "${toString cfg.cursorSize}")
-        hl.env("HYPRCURSOR_THEME", "${cfg.cursorTheme.dark}")
-        hl.env("HYPRCURSOR_SIZE", "${toString cfg.cursorSize}")
+        hl.env("XCURSOR_SIZE", "${toString cursor.size}")
+        hl.env("HYPRCURSOR_THEME", "${cursor.name.dark}")
+        hl.env("HYPRCURSOR_SIZE", "${toString cursor.size}")
         -- Route Qt6 apps (incl. the xdph screen-share picker) through qt6ct so
         -- the dark color scheme actually applies. Without this var the
         -- qt6ct.conf is never read.
@@ -350,7 +327,7 @@ in
           -- The session vars overwrite Gaming Mode's after a switch: Steam
           -- started by Sunshine otherwise believes it runs under gamescope.
           hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME DESKTOP_SESSION XDG_SESSION_DESKTOP XDG_SESSION_ID XDG_SESSION_PATH")
-          hl.exec_cmd("hyprctl setcursor ${cfg.cursorTheme.dark} ${toString cfg.cursorSize}")
+          hl.exec_cmd("hyprctl setcursor ${cursor.name.dark} ${toString cursor.size}")
           hl.exec_cmd("hyprsunset")
           -- waybar (tray), wpaperd, swaync and the polkit agent are systemd user services
           -- bound to graphical-session.target; nothing to start here.

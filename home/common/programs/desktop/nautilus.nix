@@ -1,10 +1,10 @@
-{ lib, ... }:
+{ config, lib, ... }:
 let
-  palette = import ../../theme/palette.nix;
+  theme = config.custom.theme;
   withHash = lib.mapAttrs (_: v: "#${v}");
-  flavour = p: withHash p // { accent = "#${p.${palette.accent}}"; };
-  mocha = flavour palette.mocha;
-  latte = flavour palette.latte;
+  flavour = p: withHash p // { accent = "#${p.${theme.accent}}"; };
+  mocha = flavour theme.colors.dark;
+  latte = flavour theme.colors.light;
 
   # libadwaita 1.6+ reads these variables; the older @define-color names no
   # longer reach its widgets.

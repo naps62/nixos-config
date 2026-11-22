@@ -10,8 +10,8 @@
   # The internal panel runs at a fractional monitor scale (monitors.nix), so
   # Wayland apps are already scaled and textScale stays at its 1.0 default.
   # Only reach for textScale if the panel ends up at scale 1.
+  custom.theme.cursor.size = 24;
   custom.hyprland = {
-    cursorSize = 24;
     # XWayland apps are unscaled (force_zero_scaling); 2 is the nearest
     # integer above the 1.5 panel scale.
     gdkScale = 2;
