@@ -164,7 +164,6 @@ in
 
   config = {
     home.packages = with pkgs; [
-      hyprcursor
       pamixer
       screenshot
       wl-clipboard
