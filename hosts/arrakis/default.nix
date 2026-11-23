@@ -25,10 +25,7 @@
     yolo
   ];
 
-  boot.kernelParams = [
-    "i915=force_probe=46a6"
-    "i915.enable_psr=0"
-  ];
+  boot.kernelParams = [ "i915.enable_psr=0" ];
 
   users.users.${site.user}.extraGroups = [ "video" ];
 
