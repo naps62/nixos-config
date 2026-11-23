@@ -11,6 +11,7 @@
     ../common/programs/claude-rc
     ./monitors.nix
     ./prebuild.nix
+    ./flake-update.nix
     ./services.nix
     ./ssh.nix
   ];
