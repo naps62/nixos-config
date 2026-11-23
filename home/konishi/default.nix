@@ -18,9 +18,9 @@
   # Plain `nvdec` keeps frames in GPU memory and breaks some filters.
   custom.mpv.hwdec = "nvdec-copy";
 
-  # The 4060 would render Cycles far faster, but nothing caches this build —
-  # flipping it on compiles Blender, OpenUSD, OpenSubdiv and OpenImageDenoise.
-  custom.blender.cuda = false;
+  # Cycles renders on the 5080. The CUDA build is not on cache.nixos.org; yolo's
+  # nix-prebuild compiles it once and serves it from its cache.
+  custom.blender.cuda = true;
 
   custom.theme.cursor.size = 42;
   custom.hyprland = {

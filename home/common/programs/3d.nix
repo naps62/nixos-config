@@ -17,9 +17,9 @@ in
         the CPU. Only useful on an NVIDIA host; enabling it on arrakis (Intel)
         would mean a long build for nothing.
 
-        No binary cache serves this — cuda-maintainers was measured to make no
-        difference — so flipping this on rebuilds Blender, OpenUSD, OpenSubdiv
-        and OpenImageDenoise from source.
+        cache.nixos.org does not serve this (cuda-maintainers was measured to
+        make no difference), so the first build compiles Blender, OpenUSD,
+        OpenSubdiv and OpenImageDenoise. After that yolo's cache serves it.
       '';
     };
   };
