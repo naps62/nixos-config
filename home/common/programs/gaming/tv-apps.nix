@@ -13,7 +13,7 @@ let
   youtube-tv = pkgs.writeShellApplication {
     name = "youtube-tv";
     text = ''
-      exec ${lib.getExe pkgs.chromium} \
+      exec ${lib.getExe pkgs.google-chrome} \
         --user-data-dir="''${XDG_DATA_HOME:-$HOME/.local/share}/youtube-tv" \
         --user-agent="Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36" \
         --kiosk \
