@@ -79,7 +79,6 @@
         [[ -n "$KITTY_WINDOW_ID" ]] && alias ssh="kitten ssh"
 
         export PATH="$HOME/.bin:$PATH"
-        export PATH="''${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
         export FOUNDRY_DISABLE_NIGHTLY_WARNING=true
         export LD_LIBRARY_PATH=${pkgs.zlib}/lib:${pkgs.icu}/lib:${pkgs.stdenv.cc.cc.lib}/lib:$LD_LIBRARY_PATH
 
@@ -154,13 +153,11 @@
       pass
       procs
       eza
-      asdf-vm
       fd
       tdf
     ];
 
     sessionVariables = {
-      "ASDF_NODEJS_AUTO_ENABLE_COREPACK" = "true";
       # home-manager inits zoxide before atuin/fzf, tripping zoxide's doctor
       # warning even though the `cd` override works fine (nothing after
       # redefines cd). Silence the nag.

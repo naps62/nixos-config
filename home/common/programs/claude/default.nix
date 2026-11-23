@@ -39,11 +39,6 @@
     ];
 
     file = {
-      ".default-npm-packages".text = ''
-        @anthropic-ai/sandbox-runtime
-        @beads/bd
-      '';
-
       ".claude/statusline.sh" = {
         source = ./statusline.sh;
         executable = true;
