@@ -46,6 +46,10 @@ in
         heroicShim
       ];
     });
+
+    # Proton-GE from nixpkgs, updated with the flake instead of by hand in
+    # ProtonPlus. Shows up in Steam's compatibility tool list.
+    extraCompatPackages = [ pkgs.proton-ge-bin ];
   };
 
   hardware.steam-hardware.enable = true;
