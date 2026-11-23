@@ -51,9 +51,6 @@
   };
 
   services = {
-    # thumbnail support for images
-    tumbler.enable = true;
-
     gnome = {
       glib-networking.enable = true;
       gnome-keyring.enable = true;

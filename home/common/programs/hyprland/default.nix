@@ -164,13 +164,11 @@ in
 
   config = {
     home.packages = with pkgs; [
-      pamixer
       screenshot
       wl-clipboard
       playerctl
       hyprsunset
       libnotify
-      cliphist
       wf-recorder
       slurp
       webcam
