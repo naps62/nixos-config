@@ -12,6 +12,10 @@
     gnumake
   ];
 
+  # The NixOS manual (and its options.json) rebuilds on every switch and is
+  # never read locally.
+  documentation.nixos.enable = false;
+
   time = {
     timeZone = "Europe/Lisbon";
   };
