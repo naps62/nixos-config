@@ -26,6 +26,10 @@
   # Kernel NT sync driver; Proton-GE uses /dev/ntsync when present.
   boot.kernelModules = [ "ntsync" ];
 
+  # Split-lock mitigation stalls a thread that takes a split lock for ~10ms.
+  # Some Windows games under Proton do this constantly and stutter.
+  boot.kernel.sysctl."kernel.split_lock_mitigate" = 0;
+
   systemd.services.transmission.wantedBy = lib.mkForce [ ];
 
   # Set here rather than in hardware-configuration.nix so it survives a
