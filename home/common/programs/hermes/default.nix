@@ -75,11 +75,19 @@ in
     desktop.enable = true;
   };
 
-  home.file.".hermes/plugins/claude-subscription-directsdk".source = claudeSubscription;
-
-  home.activation.hermesSeedConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  # A real copy, not a store symlink: Hermes stages provider plugins by copying
+  # them, and read-only store modes make that copy fail (EACCES).
+  home.activation.hermesSetup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     if [ ! -e ${hermesHome}/config.yaml ]; then
       $DRY_RUN_CMD install -D -m 0600 ${seedConfig} ${hermesHome}/config.yaml
+    fi
+
+    plugin=${hermesHome}/plugins/claude-subscription-directsdk
+    if [ "$(cat "$plugin/.nix-source" 2>/dev/null)" != ${claudeSubscription} ]; then
+      $DRY_RUN_CMD rm -rf "$plugin"
+      $DRY_RUN_CMD mkdir -p ${hermesHome}/plugins
+      $DRY_RUN_CMD cp -r --no-preserve=mode,ownership ${claudeSubscription} "$plugin"
+      $DRY_RUN_CMD sh -c "echo ${claudeSubscription} > $plugin/.nix-source"
     fi
   '';
 
