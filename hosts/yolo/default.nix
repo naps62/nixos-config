@@ -64,6 +64,9 @@
   # that would have provided git — so neither rebuild works.
   environment.systemPackages = [ pkgs.git ];
 
+  # Hermes' gateway and dashboard are user units; keep them up without a login.
+  users.users.${site.user}.linger = true;
+
   services = {
     # Lets the Proxmox host drive clean shutdowns/reboots and report the guest's
     # IP. The qemu-guest profile in hardware-configuration.nix only sets up the
