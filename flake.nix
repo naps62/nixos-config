@@ -92,6 +92,13 @@
       url = "github:Ind-E/waygaps";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Nous Research's Hermes Agent: CLI and Home Manager module. Pinned to a
+    # release tag because main moves several times an hour. Keeps its own
+    # nixpkgs: its packaging patches nixpkgs' patchelf and breaks on ours.
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/v0.23.5";
+      inputs.home-manager.follows = "home-manager";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

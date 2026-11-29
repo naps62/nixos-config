@@ -9,6 +9,7 @@
     ../common/programs/rev
     ../common/programs/nix-autodeploy
     ../common/programs/claude-rc
+    ../common/programs/hermes
     ./monitors.nix
     ./prebuild.nix
     ./flake-update.nix
