@@ -5,14 +5,13 @@
   pkgs,
   ...
 }:
-# ~/.hermes is Nix-managed here: `hermes setup`, `hermes model` and
-# `hermes config set` refuse to write config.yaml, so change settings below.
-# Activation rewrites ~/.hermes/.env from secretsFile; put tokens there.
+# Nix installs Hermes and runs its daemons, but ~/.hermes belongs to Hermes:
+# `hermes setup`, `hermes model` and `hermes config set` own config.yaml and
+# .env. services.hermes-agent stays off because it marks the home managed.
 let
+  hermes = config.programs.hermes-agent.package;
   claude = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  home = config.home.homeDirectory;
-  secretsFile = "${home}/.config/hermes/secrets.env";
-  sessionTokenFile = "${home}/.config/hermes/session-token";
+  hermesHome = "${config.home.homeDirectory}/.hermes";
 
   # Official provider plugin: runs each turn through the real `claude` CLI on
   # its subscription login. Sha is the one Hermes' plugin catalog pins.
@@ -26,6 +25,47 @@ let
       }
     }/claude-subscription-directsdk $out
   '';
+
+  # Written only when config.yaml is absent; Hermes owns it from then on.
+  # adopt_external_logins: otherwise Hermes refreshes ~/.claude/.credentials.json
+  # itself, and the single-use refresh token then logs Claude Code out.
+  seedConfig = pkgs.writeText "hermes-seed-config.yaml" ''
+    model:
+      provider: claude-subscription-directsdk-experimental
+      default: sonnet
+    auth:
+      adopt_external_logins: false
+  '';
+
+  mkUnit = description: args: {
+    Unit = {
+      Description = description;
+      After = [ "default.target" ];
+      ConditionPathExists = "${hermesHome}/config.yaml";
+      StartLimitIntervalSec = 300;
+      StartLimitBurst = 5;
+    };
+    Install.WantedBy = [ "default.target" ];
+    Service = {
+      ExecStart = lib.escapeShellArgs ([ (lib.getExe' hermes "hermes") ] ++ args);
+      Environment = [
+        "HERMES_HOME=${hermesHome}"
+        "PATH=${
+          lib.makeBinPath [
+            hermes
+            claude
+            pkgs.bash
+            pkgs.coreutils
+            pkgs.git
+          ]
+        }"
+      ];
+      WorkingDirectory = config.home.homeDirectory;
+      Restart = "on-failure";
+      RestartSec = 10;
+      UMask = "0077";
+    };
+  };
 in
 {
   imports = [ inputs.hermes-agent.homeManagerModules.default ];
@@ -35,40 +75,25 @@ in
     desktop.enable = true;
   };
 
-  services.hermes-agent = {
-    enable = true;
-    gateway.enable = true;
+  home.file.".hermes/plugins/claude-subscription-directsdk".source = claudeSubscription;
 
-    # Loopback only: the dashboard serves a shell (/api/pty) and yolo has no
-    # firewall. Remote access is an SSH tunnel.
-    backend = {
-      mode = "dashboard";
-      host = "127.0.0.1";
-      port = 9119;
-      inherit sessionTokenFile;
-    };
-
-    environmentFiles = [ secretsFile ];
-
-    extraPlugins = [ claudeSubscription ];
-    # The units only see this PATH, and the plugin execs `claude`.
-    extraPackages = [ claude ];
-
-    settings = {
-      model = {
-        provider = "claude-subscription-directsdk-experimental";
-        default = "sonnet";
-      };
-      # Otherwise Hermes refreshes ~/.claude/.credentials.json itself; the
-      # refresh token is single-use, so that logs Claude Code out.
-      auth.adopt_external_logins = false;
-    };
-  };
-
-  home.activation.hermesSessionToken = lib.hm.dag.entryBefore [ "hermesAgentSetup" ] ''
-    if [ ! -s ${sessionTokenFile} ]; then
-      $DRY_RUN_CMD install -d -m 0700 ${home}/.config/hermes
-      $DRY_RUN_CMD sh -c '(umask 077; ${pkgs.openssl}/bin/openssl rand -hex 32 > ${sessionTokenFile})'
+  home.activation.hermesSeedConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e ${hermesHome}/config.yaml ]; then
+      $DRY_RUN_CMD install -D -m 0600 ${seedConfig} ${hermesHome}/config.yaml
     fi
   '';
+
+  systemd.user.services = {
+    hermes-gateway = mkUnit "Hermes Agent messaging gateway" [ "gateway" ];
+    # Loopback only: the dashboard serves a shell (/api/pty) and yolo has no
+    # firewall. Remote access is an SSH tunnel.
+    hermes-dashboard = mkUnit "Hermes Agent web dashboard" [
+      "dashboard"
+      "--host"
+      "127.0.0.1"
+      "--port"
+      "9119"
+      "--no-open"
+    ];
+  };
 }
