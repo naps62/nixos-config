@@ -38,6 +38,6 @@ in
     };
   };
 }
-# pr-daemon, hourlog and week-review are not here: their units ship with the
-# scripts they run, in the agent-skills module. This host opts in with
+# week-review is not here: its unit ships with the script it runs, in the
+# agent-skills module. This host opts in with
 # programs.agentSkills.*.enable in home/yolo/default.nix.
