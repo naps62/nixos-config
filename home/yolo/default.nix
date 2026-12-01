@@ -32,12 +32,7 @@
   # install on the ubuntu box.
   home.packages = [ pkgs.agent-browser ];
 
-  # This is the one box that runs the agent-skills units; each starts a session,
-  # so a second machine enabling them would run the same job twice.
-  programs.agentSkills = {
-    machine = "yolo";
-    weekReview.enable = true;
-  };
+  programs.agentSkills.machine = "yolo";
 
   # Idle lock and dpms-off blank the virtual output: Sunshine then captures a
   # flat frame and Moonlight goes black, with no console to unlock from.
