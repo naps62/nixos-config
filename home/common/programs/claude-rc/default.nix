@@ -51,6 +51,23 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
+  systemd.user.services.claude-rc-trim = {
+    Unit.Description = "Trim Claude Remote Control logs";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${claude-rc}/bin/claude-rc trim";
+    };
+  };
+
+  systemd.user.timers.claude-rc-trim = {
+    Unit.Description = "Trim Claude Remote Control logs hourly";
+    Timer = {
+      OnStartupSec = "5min";
+      OnUnitActiveSec = "1h";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
   # A plain file, NOT systemd.user.services: home-manager tries to start every
   # unit it manages, and starting a template without an instance is an error
   # ("missing the instance name"). `claude-rc sync` starts the instances.

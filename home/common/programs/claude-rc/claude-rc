@@ -5,6 +5,7 @@ set -euo pipefail
 
 LIST="${CLAUDE_RC_LIST:-$HOME/.config/claude-rc/projects}"
 UNIT=claude-rc
+LOGS="$HOME/.local/state/claude-rc"
 
 die() { echo "claude-rc: $*" >&2; exit 1; }
 
@@ -152,9 +153,31 @@ cmd_rm() {
 
 cmd_edit() { ensure_list; "${EDITOR:-vi}" "$LIST"; cmd_sync; }
 cmd_log() {
-  local p="${1:?usage: claude-rc log <path>}"
-  p=$(cd "$p" 2>/dev/null && pwd) || die "no such directory: $p"
-  journalctl --user -u "${UNIT}@$(systemd-escape -p "$p").service" -n 40 --no-pager
+  local p="${1:?usage: claude-rc log <path>}" id
+  p=$(cd "$p" 2>/dev/null && pwd) || p="${p%/}"
+  id=$(systemd-escape -p "$p")
+  # systemd's own start/exit messages are in the journal, server output is not.
+  journalctl --user -u "${UNIT}@$id.service" -n 10 --no-pager
+  [ -f "$LOGS/$id.log" ] || return 0
+  echo "--- $LOGS/$id.log"
+  # the server redraws its status block constantly: keep each line's last copy.
+  tail -c 1M "$LOGS/$id.log" \
+    | sed -E -e 's/\x1b\]8;;[^\x07\x1b]*(\x07|\x1b\\)//g' -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' -e '/^[[:space:]]*$/d' \
+    | tac | awk '!seen[$0]++ && ++n <= 40' | tac
+}
+
+# cut oversized logs to their last 1M, in place: the server holds them open
+# in append mode.
+cmd_trim() {
+  local f tmp
+  tmp=$(mktemp)
+  for f in "$LOGS"/*.log; do
+    [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt $((10 * 1024 * 1024)) ] || continue
+    tail -c 1M "$f" > "$tmp"
+    cat "$tmp" > "$f"
+    echo "trimmed: $f"
+  done
+  rm -f "$tmp"
 }
 
 case "${1:-list}" in
@@ -164,6 +187,7 @@ case "${1:-list}" in
   rm|remove|del) shift; cmd_rm "${1:-}" ;;
   edit) cmd_edit ;;
   log|logs) shift; cmd_log "${1:-}" ;;
+  trim) cmd_trim ;;
   *) cat >&2 <<EOF
 usage: claude-rc <cmd>
   list            projects + running state (default)
@@ -171,7 +195,8 @@ usage: claude-rc <cmd>
   rm <path>       remove project (comments it out)
   edit            \$EDITOR the list, then sync
   sync            force reconcile
-  log <path>      journal for one project
+  log <path>      recent output of one project
+  trim            cut logs over 10M down to 1M
 list file: $LIST
 EOF
     exit 1 ;;
