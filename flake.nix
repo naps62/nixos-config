@@ -124,6 +124,12 @@
           config.android_sdk.accept_license = true;
           overlays = [
             inputs.foundry.overlay
+            # Upstream forge/cast binaries link libudev; foundry.nix doesn't provide it yet.
+            (final: prev: {
+              foundry-bin = prev.foundry-bin.overrideAttrs (o: {
+                buildInputs = (o.buildInputs or [ ]) ++ [ final.udev ];
+              });
+            })
             localPackages
           ];
         }
