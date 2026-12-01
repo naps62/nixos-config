@@ -31,6 +31,7 @@ let
       gnused
       gnugrep
       coreutils
+      findutils
       systemd
     ];
     text = builtins.readFile ./claude-rc;
@@ -46,12 +47,13 @@ in
       ExecStart = "${claude-rc}/bin/claude-rc sync";
       Environment = [ "PATH=${toolPath}" ];
     };
+    # This is what starts the instances at login.
+    Install.WantedBy = [ "default.target" ];
   };
 
   # A plain file, NOT systemd.user.services: home-manager tries to start every
   # unit it manages, and starting a template without an instance is an error
-  # ("missing the instance name"). Instances are enabled by `claude-rc sync`,
-  # which needs the [Install] section below to exist.
+  # ("missing the instance name"). `claude-rc sync` starts the instances.
   xdg.configFile."systemd/user/claude-rc@.service".text = ''
     [Unit]
     Description=Claude Code Remote Control (/%I)
@@ -76,9 +78,6 @@ in
     RestartPreventExitStatus=78 200
     StandardOutput=append:%h/.local/state/claude-rc/%i.log
     StandardError=inherit
-
-    [Install]
-    WantedBy=default.target
   '';
 
   # systemd will not create the parent of StandardOutput=append:, and fails the
