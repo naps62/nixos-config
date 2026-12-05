@@ -23,11 +23,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
+      # Private flake inputs (yolo/slicer, yolo/rev, yolo/agent-skills) live on
+      # this forge; give git a read-only token so nix can fetch them.
+      - name: Authenticate to git.naps.pt
+        env:
+          FLAKE_READ_TOKEN: ${{ secrets.FLAKE_READ_TOKEN }}
+        run: |
+          git config --global url."https://oauth2:${FLAKE_READ_TOKEN}@git.naps.pt/".insteadOf "https://git.naps.pt/"
       # The flake's `checks` hold every host's system toplevel and home
       # activation package (hosts come from lib/site.nix). --no-build evaluates
       # them, which exercises the full module system without building.
       - name: Evaluate NixOS + home configs
-        run: nix flake check --no-build
+        # Not `nix flake check --no-build`: some modules read files out of
+        # built derivations (catppuccin swaync, hermes), and --no-build
+        # forbids the small builds that needs. Evaluating drvPath builds
+        # only those, never the toplevels.
+        run: |
+          for c in $(nix eval --raw .#checks.x86_64-linux --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)'); do
+            echo "== $c"
+            nix eval --raw ".#checks.x86_64-linux.$c.drvPath"; echo
+          done
 
   lint:
     runs-on: ubuntu-latest
