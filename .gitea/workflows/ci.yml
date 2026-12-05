@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
-      # Private flake inputs (yolo/slicer, yolo/rev, yolo/agent-skills) live on
+      # Private flake inputs (yolo/slicer, yolo/agent-skills) live on
       # this forge; give git a read-only token so nix can fetch them.
       - name: Authenticate to git.naps.pt
         env:

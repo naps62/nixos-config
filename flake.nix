@@ -58,18 +58,11 @@
     };
     # Pinned to the tag, and pins its own nixpkgs — it is a verified Rust build.
     # Bump deliberately, not via `flake update`.
-    # Semantic-diff tool rev calls via REV_SEM_BIN. NOT nixpkgs' `sem`, which is
+    # Semantic-diff tool. NOT nixpkgs' `sem`, which is
     # the unrelated Semaphore CI cli.
     sem.url = "github:Ataraxy-Labs/sem/v0.26.0";
     # Claude Code + Codex skills, commands, hooks and CLAUDE.md fragments.
     agent-skills.url = "git+https://git.naps.pt/yolo/agent-skills.git";
-    # Always-on local code review server. Follows nixpkgs, unlike the Rust
-    # inputs above: it is a plain node bundle, and a second nixpkgs would put a
-    # second node 26 in the closure for nothing.
-    rev = {
-      url = "git+https://git.naps.pt/yolo/rev.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Declarative flatpak remotes and packages; nixpkgs' services.flatpak only
     # exposes `enable`. Has no nixpkgs input to follow.
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
