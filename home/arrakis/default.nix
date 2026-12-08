@@ -1,10 +1,16 @@
 {
+  pkgs,
   ...
 }:
 {
   imports = [
     ../common/profiles/workstation.nix
     ./monitors.nix
+  ];
+
+  home.packages = with pkgs; [
+    cinny-desktop
+    element-desktop
   ];
 
   custom.theme.cursor.size = 32;

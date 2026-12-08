@@ -1,4 +1,5 @@
 {
+  pkgs,
   ...
 }:
 {
@@ -6,6 +7,11 @@
     ../common/profiles/workstation.nix
     ../common/programs/claude-rc
     ./monitors.nix
+  ];
+
+  home.packages = with pkgs; [
+    cinny-desktop
+    element-desktop
   ];
 
   home.sessionVariables = {
