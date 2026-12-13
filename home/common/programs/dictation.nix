@@ -78,6 +78,7 @@ let
         pw-record --rate 16000 --channels 1 --format s16 "$wav" &
         echo $! > "$pidfile"
         date +%s.%N > "$dir/started"
+        touch "$dir/holding"
         notify "Recording"
       }
 
@@ -118,9 +119,12 @@ let
           fi
           ;;
         release)
+          # The release bind fires for every "d" key-up (ignore_mods), so only
+          # the release that follows a recording-starting press counts.
           if [ -e "$dir/skip-release" ]; then
             rm -f "$dir/skip-release"
-          elif recording; then
+          elif [ -e "$dir/holding" ] && recording; then
+            rm -f "$dir/holding"
             held="$(echo "$(date +%s.%N) - $(cat "$dir/started")" | bc)"
             # A quick tap switches to toggle mode: keep recording.
             if [ "$(echo "$held >= 0.35" | bc)" = 1 ]; then stop; fi
@@ -202,7 +206,7 @@ in
     wayland.windowManager.hyprland.extraConfig = ''
       -- dictation: hold to talk, tap to toggle (home/common/programs/dictation.nix)
       hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate press"))
-      hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate release"), { release = true, ignore_mods = true })
+      hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate release"), { release = true, ignore_mods = true, transparent = true })
     '';
   };
 }
