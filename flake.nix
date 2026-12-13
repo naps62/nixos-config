@@ -92,6 +92,9 @@
       url = "github:NousResearch/hermes-agent/v0.23.5";
       inputs.home-manager.follows = "home-manager";
     };
+    # Local dictation. Keeps its own nixpkgs (nixos-26.05) for its Python
+    # environment; its NixOS module is imported in hosts/common/features.
+    hyprwhspr.url = "github:goodroot/hyprwhspr";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

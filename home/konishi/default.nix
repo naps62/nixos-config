@@ -30,12 +30,7 @@
 
   custom.theme.cursor.size = 42;
 
-  # RTX 5080: the large model is fast enough to feel instant.
-  custom.dictation = {
-    enable = true;
-    model = "large-v3-turbo-q8_0";
-    acceleration = "cuda";
-  };
+  custom.dictation.enable = true;
 
   custom.hyprland = {
     # 600px hot edge centred on the 3840px-wide DP-1.

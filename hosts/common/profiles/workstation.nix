@@ -13,5 +13,6 @@ _:
     ../features/udisks.nix
     ../features/yolo-cache.nix
     ../features/fast-boot.nix
+    ../features/hyprwhspr.nix
   ];
 }

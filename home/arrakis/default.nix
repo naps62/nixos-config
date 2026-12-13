@@ -8,7 +8,7 @@
     ./monitors.nix
   ];
 
-  # Laptop CPU: the small model keeps transcription to a few seconds.
+  # Config only; the service is in hosts/common/features/hyprwhspr.nix.
   custom.dictation.enable = true;
 
   home.packages = with pkgs; [
