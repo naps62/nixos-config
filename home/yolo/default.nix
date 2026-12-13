@@ -12,6 +12,7 @@
     ./monitors.nix
     ./prebuild.nix
     ./flake-update.nix
+    ./backup.nix
     ./services.nix
     ./ssh.nix
   ];
