@@ -29,6 +29,14 @@
   custom.blender.cuda = true;
 
   custom.theme.cursor.size = 42;
+
+  # RTX 5080: the large model is fast enough to feel instant.
+  custom.dictation = {
+    enable = true;
+    model = "large-v3-turbo-q8_0";
+    acceleration = "cuda";
+  };
+
   custom.hyprland = {
     # 600px hot edge centred on the 3840px-wide DP-1.
     overviewEdgeMargin = 1620;

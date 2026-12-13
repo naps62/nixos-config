@@ -10,6 +10,9 @@
   # The internal panel runs at a fractional monitor scale (monitors.nix), so
   # Wayland apps are already scaled and textScale stays at its 1.0 default.
   # Only reach for textScale if the panel ends up at scale 1.
+  # Laptop CPU: the small model keeps transcription to a few seconds.
+  custom.dictation.enable = true;
+
   custom.theme.cursor.size = 24;
   custom.hyprland = {
     # XWayland apps are unscaled (force_zero_scaling); 2 is the nearest

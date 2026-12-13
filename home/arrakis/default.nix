@@ -8,6 +8,9 @@
     ./monitors.nix
   ];
 
+  # Laptop CPU: the small model keeps transcription to a few seconds.
+  custom.dictation.enable = true;
+
   home.packages = with pkgs; [
     cinny-desktop
     element-desktop
