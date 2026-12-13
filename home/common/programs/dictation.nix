@@ -119,8 +119,8 @@ let
           fi
           ;;
         release)
-          # The release bind fires for every "d" key-up (ignore_mods), so only
-          # the release that follows a recording-starting press counts.
+          # Only the release that follows a recording-starting press counts;
+          # if SUPER came up first this never fires, and the next press stops.
           if [ -e "$dir/skip-release" ]; then
             rm -f "$dir/skip-release"
           elif [ -e "$dir/holding" ] && recording; then
@@ -206,7 +206,7 @@ in
     wayland.windowManager.hyprland.extraConfig = ''
       -- dictation: hold to talk, tap to toggle (home/common/programs/dictation.nix)
       hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate press"))
-      hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate release"), { release = true, ignore_mods = true, transparent = true })
+      hl.bind("${cfg.key}", hl.dsp.exec_cmd("${dictate}/bin/dictate release"), { release = true, transparent = true })
     '';
   };
 }
