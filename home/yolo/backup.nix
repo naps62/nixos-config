@@ -43,7 +43,6 @@ let
     ssh = ".ssh";
     gnupg = ".gnupg";
     homeassistant = "homeassistant";
-    tea = "tea";
   };
 
   # Matched against paths inside every archive. Anchored ones (leading /) hit
