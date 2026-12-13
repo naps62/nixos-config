@@ -2,11 +2,11 @@
   "nodes": {
     "agent-skills": {
       "locked": {
-        "lastModified": 1797170219,
-        "narHash": "sha256-LXeKzvpkz0H15rkPyIkycUl22AiMFjLCqN5FxR+d2sY=",
+        "lastModified": 1797170363,
+        "narHash": "sha256-7sMUYEx306xLSUIK4e0eLChFLvxeZu1mRjaXU554rew=",
         "ref": "refs/heads/main",
-        "rev": "8732085f49a5f6679d176f258410fa851c61c4fe",
-        "revCount": 125,
+        "rev": "c447d3c90b1c7d7d87ec0cb21a73a1c1c1ecfb74",
+        "revCount": 126,
         "type": "git",
         "url": "https://git.naps.pt/yolo/agent-skills.git"
       },
