@@ -66,6 +66,10 @@
     desktopSession = "hyprland";
   };
 
+  # hyprlock comes from home-manager, which can't create its PAM service. Without
+  # /etc/pam.d/hyprlock it falls back to `su` and its lock screen misbehaves.
+  security.pam.services.hyprlock = { };
+
   custom.gamingMode.output = "DP-1";
 
   # Boot into Gaming Mode. Under Hyprland on the 5080, some Proton games hang
