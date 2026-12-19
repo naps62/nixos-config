@@ -1,4 +1,4 @@
-{ inputs, site, ... }:
+{ inputs, site, pkgs, ... }:
 {
   imports = [ inputs.hyprwhspr.nixosModules.default ];
 
@@ -10,4 +10,8 @@
     enable = true;
     users = [ site.user ];
   };
+
+  # Without this the unit retry-loops under gamescope, and its queued start job
+  # makes Steam's "Switch to Desktop" fail with TransactionIsDestructive.
+  systemd.user.services.hyprwhspr.serviceConfig.ExecCondition = "${pkgs.procps}/bin/pgrep -u %U -f [H]yprland";
 }
